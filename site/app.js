@@ -13,16 +13,19 @@ function elemento(tag, texto, pai) {
 }
 function aplicar(valores) {
   for (const nome of ['zona','texto','limite','ordem']) campos[nome].value = valores.get(nome) || (nome === 'ordem' ? 'fim' : '');
+  prepararConcelhos(valores.get("concelho"));
   mostrar();
 }
 function mostrar() {
+  prepararConcelhos(campos.concelho.value);
   const parametros = new URLSearchParams(new FormData(el('filtros')));
   history.replaceState(null,'','?' + parametros);
   const zona = campos.zona.value;
-  const itens = lotes.filter(i => (!apenasFavoritos || favoritos.has(i.referencia))
-    && (!zona || normal(i.moradaDistrito) === normal(zona))
+  const candidatos = lotes.filter(i => (!apenasFavoritos || favoritos.has(i.referencia))
     && normal([i.titulo,i.referencia,i.moradaConcelho].join(' ')).includes(normal(campos.texto.value))
     && (!campos.limite.value || (i.valorMinimo != null && i.valorMinimo <= Number(campos.limite.value))));
+  const itens = candidatos.filter(i => (!zona || normal(i.moradaDistrito) === normal(zona)) && (!campos.concelho.value || normal(i.moradaConcelho) === normal(campos.concelho.value)));
+  atualizarMapa(candidatos);
   const reducao = i => i.valorBase > 0 && i.valorMinimo != null ? 1-i.valorMinimo/i.valorBase : -Infinity;
   itens.sort((a,b) => campos.ordem.value === 'preco' ? (a.valorMinimo ?? Infinity)-(b.valorMinimo ?? Infinity)
     : campos.ordem.value === 'desconto' ? reducao(b)-reducao(a) : String(a.dataFim).localeCompare(String(b.dataFim)));
@@ -37,7 +40,7 @@ function mostrar() {
     elemento('span','Valor mínimo · '+euros(i.valorMinimo),cartao);
     cartao.onclick = () => abrir(i);
   }
-  document.querySelectorAll('#mapa path').forEach(p => p.classList.toggle('ativo',normal(p.dataset.zona) === normal(zona)));
+
 }
 function abrir(i) {
   const painel = document.querySelector('article');
@@ -71,19 +74,11 @@ function abrir(i) {
   el('ficha').showModal();
 }
 async function iniciar() {
-  const [dados,zonas] = await Promise.all(['/api/catalogo','distritos.json'].map(async url=>(await fetch(url)).json()));
+  const [dados,zonas] = await Promise.all(['/api/catalogo','territorio.json'].map(async url=>(await fetch(url)).json()));
   lotes=dados.lotes;
   el('estado').textContent = dados.atualizado ? 'Amostra e-Leilões · Recolha de '+new Date(dados.atualizado).toLocaleString('pt-PT') : 'Ainda sem recolha. Execute o comando indicado no manual.';
-  const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
-  svg.setAttribute('viewBox','0 0 260 530'); el('mapa').append(svg);
-  for (const zona of zonas) {
-    const path=document.createElementNS(ns,'path');
-    path.setAttribute('d',zona.tracado); path.dataset.zona=zona.nome; svg.append(path);
-    const titulo=document.createElementNS(ns,'title'); titulo.textContent=zona.nome; path.append(titulo);
-    path.onclick=()=>{campos.zona.value=campos.zona.value===zona.nome?'':zona.nome; mostrar();};
-  }
-  const nomes = new Set([...zonas.map(z=>z.nome),...lotes.map(i=>i.moradaDistrito).filter(Boolean)]);
-  for(const nome of [...nomes].sort((a,b)=>a.localeCompare(b,'pt'))) campos.zona.add(new Option(nome,nome));
+  iniciarMapa(zonas);
+  for(const nome of [...new Set([...zonas.distritos.map(f=>f.properties.nome), ...lotes.map(i=>i.moradaDistrito).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt'))) campos.zona.add(new Option(nome,nome));
   aplicar(new URLSearchParams(location.search));
 }
 el('filtros').oninput=mostrar;

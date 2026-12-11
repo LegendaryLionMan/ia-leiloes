@@ -28,6 +28,16 @@ def test_explorar(largura):
             pagina.get_by_role("button",name="Fechar").click()
             pagina.locator("[name=zona]").select_option("Lisboa")
             assert pagina.locator(".cartao").count() == 0
+            pagina.locator("[name=zona]").select_option("Faro")
+            assert pagina.locator("#mapa path").count() == 16
+            pagina.locator("[name=concelho]").select_option("Loulé")
+            assert pagina.locator("#regiao").inner_text() == "Loulé"
+            pagina.reload()
+            pagina.get_by_role("heading", name="Loulé").wait_for()
+            pagina.locator("#continente").click()
+            pagina.locator("#metrica").select_option("preco")
+            pagina.locator("#zonas-destaque button").first.click()
+            assert pagina.locator("[name=zona]").input_value() == "Porto"
             navegador.close()
     finally:
         servidor.shutdown()

@@ -22,3 +22,6 @@ Selecione um distrito no mapa ou na lista. Pode combinar zona, concelho ou refer
 Execute `python -m pip install pytest playwright`, `python -m playwright install chromium`, `python -m pytest` e `python tools/security_audit.py`. Consulte [a organização](docs/STRUCTURE-POLICY.md) e [o estado de implementação](docs/PROJETO.md).
 
 A representação distrital deriva dos [limites CAOP disponibilizados em GeoJSON](https://github.com/nmota/caop_GeoJSON). Os polígonos representam distritos do continente. O catálogo identifica a localização comunicada pela fonte.
+
+## Atlas imobiliário
+Explore os 18 distritos e 278 concelhos do continente com zoom e arrastamento. Selecione a camada de quantidade, menor valor mínimo ou maior redução face à base. As três zonas em destaque acompanham os filtros ativos. O fundo de ruas opcional usa OpenStreetMap e requer Internet. A seleção de concelho fica guardada na ligação de pesquisa.
