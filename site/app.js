@@ -30,16 +30,40 @@ function mostrar() {
   itens.sort((a,b) => campos.ordem.value === 'preco' ? (a.valorMinimo ?? Infinity)-(b.valorMinimo ?? Infinity)
     : campos.ordem.value === 'desconto' ? reducao(b)-reducao(a) : String(a.dataFim).localeCompare(String(b.dataFim)));
   el('contagem').textContent = (apenasFavoritos ? 'A acompanhar · ' : '') + itens.length + (itens.length === 1 ? ' imóvel' : ' imóveis');
-  el('lista').replaceChildren();
-  if (!itens.length) elemento('p','Sem imóveis para esta seleção.',el('lista'));
-  for (const i of itens) {
-    const cartao = elemento('button','',el('lista'));
-    cartao.className = 'cartao';
-    elemento('small',i.moradaDistrito+' / '+i.moradaConcelho,cartao);
-    elemento('strong',i.titulo,cartao);
-    elemento('span','Valor mínimo · '+euros(i.valorMinimo),cartao);
-    cartao.onclick = () => abrir(i);
+  const minimos = itens.map(i=>i.valorMinimo).filter(Number.isFinite).sort((a,b)=>a-b);
+  const meio = Math.floor(minimos.length/2);
+  const mediana = minimos.length ? (minimos[meio]+minimos[Math.floor((minimos.length-1)/2)])/2 : null;
+  const kpis = [['Imóveis na seleção',itens.length],['Distritos com imóveis',new Set(itens.map(i=>i.moradaDistrito).filter(Boolean)).size],
+    ['Menor valor mínimo',euros(minimos[0])],['Mediana dos mínimos',euros(mediana)]];
+  el('indicadores').replaceChildren();
+  for(const [nome,valor] of kpis) {
+    const bloco=elemento('div','',el('indicadores'));
+    elemento('small',nome,bloco);
+    elemento('strong',valor,bloco);
   }
+  let pagina = 0;
+  function desenharPagina() {
+    const inicio = pagina * 25;
+    el('lista').replaceChildren();
+    for (const i of itens.slice(inicio,inicio+25)) {
+      const linha=elemento('tr','',el('lista'));
+      const primeira=elemento('td','',linha);
+      const abrirFicha=elemento('button',i.titulo,primeira);
+      abrirFicha.onclick=()=>abrir(i);
+      elemento('small',i.referencia,primeira);
+      elemento('td',i.moradaConcelho||'Por confirmar',linha);
+      elemento('td',euros(i.valorMinimo),linha);
+      elemento('td',euros(i.lanceAtual),linha);
+      elemento('td',i.dataFim?i.dataFim.slice(0,10).split('-').reverse().join('/'):'Por confirmar',linha);
+    }
+    if(!itens.length) elemento('td','Sem imóveis para esta seleção.',elemento('tr','',el('lista'))).colSpan=5;
+    el('pagina').textContent=itens.length ? (inicio+1)+'–'+Math.min(inicio+25,itens.length)+' de '+itens.length : '0 resultados';
+    el('anterior').disabled=pagina===0;
+    el('seguinte').disabled=inicio+25>=itens.length;
+  }
+  el('anterior').onclick=()=>{pagina--;desenharPagina();};
+  el('seguinte').onclick=()=>{pagina++;desenharPagina();};
+  desenharPagina();
 
 }
 function abrir(i) {
@@ -76,7 +100,7 @@ function abrir(i) {
 async function iniciar() {
   const [dados,zonas] = await Promise.all(['/api/catalogo','territorio.json'].map(async url=>(await fetch(url)).json()));
   lotes=dados.lotes;
-  el('estado').textContent = dados.atualizado ? 'Amostra e-Leilões · Recolha de '+new Date(dados.atualizado).toLocaleString('pt-PT') : 'Ainda sem recolha. Execute o comando indicado no manual.';
+  el('estado').textContent = dados.atualizado ? 'e-Leilões · Última recolha: '+new Date(dados.atualizado).toLocaleString('pt-PT') : 'Ainda sem recolha. Execute o comando indicado no manual.';
   iniciarMapa(zonas);
   for(const nome of [...new Set([...zonas.distritos.map(f=>f.properties.nome), ...lotes.map(i=>i.moradaDistrito).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt'))) campos.zona.add(new Option(nome,nome));
   aplicar(new URLSearchParams(location.search));

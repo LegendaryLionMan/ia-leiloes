@@ -17,17 +17,17 @@ def test_explorar(largura):
                 "referencia":"teste","titulo":"Imóvel de teste","moradaDistrito":"Porto","moradaConcelho":"Maia",
                 "valorMinimo":100000,"valorBase":120000,"dataFim":"2027-01-01"}]}))
             pagina.goto(f"http://127.0.0.1:{servidor.server_port}")
-            pagina.locator(".cartao").wait_for()
+            pagina.locator("#lista button").wait_for()
             assert pagina.locator("#mapa path").count() == 18
             assert pagina.evaluate("document.documentElement.scrollWidth <= innerWidth")
             pasta = RAIZ/".tmp"/"qa"
             pasta.mkdir(parents=True,exist_ok=True)
             pagina.screenshot(path=pasta/f"explorar-{largura}.png")
-            pagina.locator(".cartao").click()
+            pagina.locator("#lista button").click()
             pagina.get_by_role("button",name="Acompanhar imóvel").click()
             pagina.get_by_role("button",name="Fechar").click()
             pagina.locator("[name=zona]").select_option("Lisboa")
-            assert pagina.locator(".cartao").count() == 0
+            assert pagina.locator("#lista button").count() == 0
             pagina.locator("[name=zona]").select_option("Faro")
             assert pagina.locator("#mapa path").count() == 16
             pagina.locator("[name=concelho]").select_option("Loulé")

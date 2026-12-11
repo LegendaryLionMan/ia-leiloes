@@ -2,6 +2,8 @@
 import argparse
 import json
 import sqlite3
+import time
+from urllib.error import URLError
 from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -13,20 +15,33 @@ RAIZ = Path(__file__).resolve().parent
 BASE = RAIZ / ".tmp" / "catalogo.db"
 
 
-def recolher(base=BASE, paginas=5):
+def recolher(base=BASE):
     parametros = {"rows": 12, "sortField": "dataFim", "sortOrder": 1,
                   "filters": {"tipoId": {"value": 1, "matchMode": "equals"}}}
     lotes = {}
-    for pagina in range(paginas):
-        parametros["first"] = pagina * 12
+    deslocamento = 0
+    while True:
+        parametros["first"] = deslocamento
         url = "https://www.e-leiloes.pt/api/Eventos/?" + urlencode({"tableParams": json.dumps(parametros)})
-        with urlopen(Request(url, headers={"Accept": "application/json"}), timeout=20) as resposta:
-            itens = json.load(resposta)["list"]
+        for tentativa in range(4):
+            try:
+                with urlopen(Request(url, headers={"Accept": "application/json"}), timeout=25) as resposta:
+                    pagina = json.load(resposta)
+                break
+            except (URLError, TimeoutError):
+                if tentativa == 3:
+                    raise
+                time.sleep(2 ** tentativa)
+        itens = pagina["list"]
+        info = pagina["pagination"]
+        if info["first"] != deslocamento or (not itens and deslocamento < info["total"]):
+            raise ValueError("Paginação incompleta. Recolha anterior preservada.")
         for item in itens:
             if item["tipoId"] == 1 and not (item["terminado"] or item["cancelado"]):
                 lote = {k: item.get(k) for k in ("referencia", "titulo", "moradaDistrito", "moradaConcelho", "valorBase", "valorMinimo", "lanceAtual", "dataFim")}
                 lotes[lote["referencia"]] = lote
-        if len(itens) < 12:
+        deslocamento += len(itens)
+        if deslocamento >= info["total"]:
             break
     guardar(list(lotes.values()), base)
     print(f"Recolha concluída com {len(lotes)} imóveis.")
