@@ -75,7 +75,7 @@ function abrir(i) {
   elemento('p','Base: '+euros(i.valorBase)+' · Mínimo: '+euros(i.valorMinimo)+' · Lance atual: '+euros(i.lanceAtual),painel);
   elemento('p','Fim anunciado: '+String(i.dataFim).replace('T',' '),painel);
   const link = elemento('a','Abrir anúncio no e-Leilões ↗',painel);
-  link.href = 'https://www.e-leiloes.pt/eventos/'+encodeURIComponent(i.referencia.toLowerCase());
+  link.href = 'https://www.e-leiloes.pt/evento/'+encodeURIComponent(i.referencia);
   link.target = '_blank'; link.rel = 'noopener';
   const guardar = elemento('button',favoritos.has(i.referencia)?'Deixar de acompanhar':'Acompanhar imóvel',painel);
   guardar.onclick = () => {
@@ -115,3 +115,4 @@ el('guardar').onclick=()=>{localStorage.setItem('pesquisa',location.search);el('
 el('recuperar').hidden=!localStorage.getItem('pesquisa');
 el('recuperar').onclick=()=>aplicar(new URLSearchParams(localStorage.getItem('pesquisa')));
 iniciar().catch(()=>{el('estado').textContent='Falha ao carregar o catálogo. Volte a tentar.';});
+

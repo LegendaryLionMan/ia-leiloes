@@ -9,3 +9,5 @@ Mapa Leaflet com limites municipais, comparação entre zonas, seleção persist
 
 ## Painel do catálogo
 Recolha até ao fim da paginação, tabela com 25 imóveis por página e indicadores calculados sobre os filtros ativos.
+
+Corrigida a ligação ao anúncio oficial para abrir a ficha de cada referência.

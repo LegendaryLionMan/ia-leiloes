@@ -14,7 +14,7 @@ def test_explorar(largura):
             navegador = motor.chromium.launch()
             pagina = navegador.new_page(viewport={"width": largura, "height": 900})
             pagina.route("**/api/catalogo", lambda rota: rota.fulfill(json={"atualizado":None,"lotes":[{
-                "referencia":"teste","titulo":"Imóvel de teste","moradaDistrito":"Porto","moradaConcelho":"Maia",
+                "referencia":"LO1517032026","titulo":"Imóvel de teste","moradaDistrito":"Porto","moradaConcelho":"Maia",
                 "valorMinimo":100000,"valorBase":120000,"dataFim":"2027-01-01"}]}))
             pagina.goto(f"http://127.0.0.1:{servidor.server_port}")
             pagina.locator("#lista button").wait_for()
@@ -24,6 +24,7 @@ def test_explorar(largura):
             pasta.mkdir(parents=True,exist_ok=True)
             pagina.screenshot(path=pasta/f"explorar-{largura}.png")
             pagina.locator("#lista button").click()
+            assert pagina.locator("article a").get_attribute("href") == "https://www.e-leiloes.pt/evento/LO1517032026"
             pagina.get_by_role("button",name="Acompanhar imóvel").click()
             pagina.get_by_role("button",name="Fechar").click()
             pagina.locator("[name=zona]").select_option("Lisboa")
@@ -42,3 +43,4 @@ def test_explorar(largura):
     finally:
         servidor.shutdown()
         servidor.server_close()
+
