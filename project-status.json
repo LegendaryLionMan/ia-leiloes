@@ -1,0 +1,22 @@
+{
+  "nome": "IA Leilões",
+  "versao": "0.1.0",
+  "fase": "02. Implementation",
+  "estado": "Desenvolvimento local",
+  "github": {
+    "repositorio": "LegendaryLionMan/ia-leiloes",
+    "descricao": "Painel de leilões imobiliários em Portugal com mapa por concelho, pesquisa e simulador de lance.",
+    "topicos": [
+      "leiloes",
+      "portugal",
+      "imobiliario",
+      "proptech",
+      "e-leiloes",
+      "dados-publicos",
+      "cartografia",
+      "leaflet",
+      "python",
+      "sqlite"
+    ]
+  }
+}

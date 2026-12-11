@@ -1,5 +1,9 @@
 name: Verificar projeto
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -14,3 +18,4 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python -m pytest
       - run: python tools/security_audit.py
+
