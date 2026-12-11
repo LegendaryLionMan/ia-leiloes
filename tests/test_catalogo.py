@@ -17,7 +17,9 @@ def test_recolha_percorre_todas_as_paginas(monkeypatch, tmp_path):
 
     def resposta(pedido, timeout):
         consulta = parse_qs(urlparse(pedido.full_url).query)
-        inicio = json.loads(consulta["tableParams"][0])["first"]
+        parametros = json.loads(consulta["tableParams"][0])
+        assert parametros["filters"]["tipo"]["value"] == 1
+        inicio = parametros["first"]
         itens = [{"referencia": str(i), "tipoId": 1, "cancelado": False, "terminado": False}
                  for i in range(inicio, min(inicio + 12, 73))]
         return io.BytesIO(json.dumps({"list": itens, "pagination": {"first": inicio, "total": 73}}).encode())
@@ -26,3 +28,4 @@ def test_recolha_percorre_todas_as_paginas(monkeypatch, tmp_path):
     base = tmp_path / "catalogo.db"
     servidor.recolher(base)
     assert len(catalogo(base)["lotes"]) == 73
+

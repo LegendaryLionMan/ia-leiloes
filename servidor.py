@@ -17,7 +17,7 @@ BASE = RAIZ / ".tmp" / "catalogo.db"
 
 def recolher(base=BASE):
     parametros = {"rows": 12, "sortField": "dataFim", "sortOrder": 1,
-                  "filters": {"tipoId": {"value": 1, "matchMode": "equals"}}}
+                  "filters": {"tipo": {"value": 1, "matchMode": "equals"}}}
     lotes = {}
     deslocamento = 0
     while True:
@@ -85,3 +85,4 @@ if __name__ == "__main__":
         recolher()
     else:
         ThreadingHTTPServer(("127.0.0.1", opcoes.porta), partial(Pedido, directory=RAIZ / "site")).serve_forever()
+
