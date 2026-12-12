@@ -5,7 +5,7 @@ from http.server import ThreadingHTTPServer
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
-from servidor import RAIZ, Pedido
+from ia_leiloes.servidor import RAIZ, Pedido
 
 
 @pytest.mark.parametrize("largura", [360, 768, 1440])

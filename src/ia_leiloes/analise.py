@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from http.client import HTTPException
 from urllib.parse import quote
 
-from fonte import consultas
+from .fonte import consultas
 
 INE = "https://www.ine.pt/ine/json_indicador/pindica.jsp?op=2&varcd=0012241&lang=PT"
 DISTRITOS = [

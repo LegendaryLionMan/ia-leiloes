@@ -10,9 +10,9 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-import servidor
-from fonte import listar
-from servidor import catalogo, guardar, resposta_catalogo
+from ia_leiloes import servidor
+from ia_leiloes.fonte import listar
+from ia_leiloes.servidor import catalogo, guardar, resposta_catalogo
 
 
 def test_historico_e_ultima_recolha(tmp_path):

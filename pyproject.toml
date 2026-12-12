@@ -1,0 +1,36 @@
+[project]
+name = "ia-leiloes"
+version = "0.1.0"
+description = "Exploração e comparação de leilões imobiliários em Portugal"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "playwright>=1.50"]
+
+[project.scripts]
+ia-leiloes = "ia_leiloes.cli:main"
+
+[project.urls]
+Homepage = "https://legendarylionman.github.io/ia-leiloes/"
+Repository = "https://github.com/LegendaryLionMan/ia-leiloes"
+Issues = "https://github.com/LegendaryLionMan/ia-leiloes/issues"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.data-files]
+"share/ia-leiloes" = ["project-status.json"]
+"share/ia-leiloes/dados" = ["dados/medianas.json"]
+"share/ia-leiloes/site" = ["site/*.js", "site/*.css", "site/*.html", "site/territorio.json"]
+"share/ia-leiloes/site/leaflet" = ["site/leaflet/*"]

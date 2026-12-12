@@ -1,8 +1,11 @@
-# Publicação de versões
+# Publicar uma versão
 
-1. Confirmar com o responsável a versão SemVer, o envio de main e a publicação da etiqueta. A primeira versão prevista consta de project-status.json.
-2. Atualizar a versão no manifesto e descrever as alterações em CHANGELOG.md. Executar testes, auditoria e a verificação local `python tools/versao.py v0.1.0`, substituindo o número pelo aprovado.
-3. Após aprovação, enviar main ao origin, criar a etiqueta anotada vX.Y.Z no commit verificado e enviá-la. O fluxo de release confirma a versão, repete testes e auditoria, empacota o código rastreado e cria uma GitHub Release com o arquivo e a soma SHA-256.
-4. Conferir os anexos e o histórico da release no GitHub. Para corrigir uma versão publicada, preparar uma nova versão.
+1. Obter confirmação do responsável para o número SemVer, a integração em main, a etiqueta e a GitHub Release. Por omissão propor o incremento do último número. A primeira publicação é v0.1.0.
+2. Sincronizar `project-status.json`, `pyproject.toml`, `src/ia_leiloes/__init__.py`, `tools/branding.json`, `site/index.html`, README e histórico. Rever o texto dos anexos em `tools/release_package.py`. Gerar o banner e a galeria e rever as imagens.
+3. Executar `python tools/project.py verify` e `python tools/versao.py v0.1.0`, substituindo o número pela versão aprovada. Após o commit, ensaiar `python tools/release_package.py v0.1.0`. O ZIP usa os ficheiros do commit HEAD. O HTML público usa apenas exemplos.
+4. Enviar o ramo de trabalho e integrar por pedido de integração após `merge-ready`. Confirmar o SHA de `origin/main` e as verificações nesse commit. Criar a etiqueta anotada nesse SHA e enviar exclusivamente a etiqueta aprovada.
+5. O fluxo [Publicar versão](../.github/workflows/release.yml) repete os testes e executa `gh release create` com o ZIP, o HTML e SHA256SUMS.txt. Conferir os três anexos, recalcular as somas após transferência e verificar o endereço de Pages. Para corrigir uma versão já publicada, criar outra versão.
 
-Quando mudar a descrição ou os tópicos do manifesto, executar `python tools/about.py` para os sincronizar com [LegendaryLionMan/ia-leiloes](https://github.com/LegendaryLionMan/ia-leiloes). O comando valida o destino e requer GitHub CLI autenticado com acesso de administração.
+## Gestão do repositório
+
+Use `python tools/project.py sync-github` quando alterar a descrição, os tópicos ou o endereço de Pages. Requer o GitHub CLI autenticado e o origin correto. Configure Pages com GitHub Actions, habilite a análise de código e exija `merge-ready` nas regras de proteção de main. A demonstração é atualizada com a integração em main.

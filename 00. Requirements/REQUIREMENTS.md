@@ -7,3 +7,5 @@
 | INV-01 | Comparar preços com vendas locais | Calcular e explicar o desvio sobre o maior entre mínimo e lance, com área e mediana por território e tipologia. |
 | TAB-01 | Ordenar e investigar imóveis na tabela | Aplicar a ordenação a todos os resultados, manter desconhecidos no fim e abrir a fotografia ou a referência oficial pela linha. |
 | DES-01 | Reduzir o tempo das tarefas frequentes | Medir cada interação na mesma recolha, com meta de 3×, publicando também os casos abaixo da meta. |
+| DIST-01 | Experimentar sem instalação | A demonstração abre o mapa sem rede e exclui a base pessoal. |
+| DIST-02 | Obter uma versão verificável | Cada release fornece ZIP, HTML autónomo e SHA-256. A versão coincide no manifesto, pacote, interface e guias. |

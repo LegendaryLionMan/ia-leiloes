@@ -1,10 +1,11 @@
 # Manutenção do IA Leilões
 
-Começar por README.md, project-status.json, 02. Implementation/README.md e docs/STRUCTURE-POLICY.md. Usar português europeu na interface e na documentação. Preservar a identificação da fonte, as datas e os valores desconhecidos. Manter o servidor local em 127.0.0.1. Confirmar a experiência a 360, 768 e 1440 píxeis e rever as capturas. Executar pytest e a auditoria antes de cada commit. Atualizar documentação e histórico juntamente com o comportamento. Confirmar com o responsável antes de publicar uma versão.
+Qualquer pessoa ou assistente começa pelo [README](README.md), [manifesto](project-status.json), [implementação](02.%20Implementation/README.md) e [política de estrutura](docs/STRUCTURE-POLICY.md). Use português europeu. Os documentos canónicos são este ficheiro e a política. Mantenha as referências de Claude, Gemini e Copilot curtas.
 
-Verificar o percurso continente → distrito → concelho, a reposição do URL e a leitura das zonas sem anúncios ao alterar a cartografia.
-Validar a paginação da fonte além das cinco primeiras páginas e testar o painel com dados de várias regiões.
-
-Manter as competências em .agents/skills e .github/skills byte a byte idênticas. Usar os seis diretórios de fases para as respetivas entregas.
-Nas alterações à tabela, verificar ordenação anterior à paginação, motivos de exclusão, fotos remotas e reposição da vista pelo URL. Conferir unidade, geografia e período do indicador do INE.
-Para comparar desempenho, usar a mesma recolha e separar o primeiro pedido dos seguintes. Verificar a revalidação após alterar dados, o carregamento do mapa a pedido e o acesso por teclado às últimas linhas.
+1. Execute `python tools/project.py status` e `python tools/project.py doctor`. Use `--offline` em integração contínua ou sem rede. Reveja a fase ativa e [os problemas registados](03.%20Testing/BUG_REPORT.md) ao investigar falhas.
+2. Verifique `python tools/project.py lock --status`. Use um ramo atualizado de `origin/main` para cada alteração e associe os requisitos relevantes. Ative a proteção local com `python tools/project.py hooks`. Integre por pedido de integração com `merge-ready` aprovado.
+3. Preserve a fonte, a data, os valores desconhecidos e o limite de rede 127.0.0.1. No coletor, valide mais de cinco páginas e várias regiões. Na tabela, verifique ordenação antes da paginação, teclado na última linha, fotografias remotas, motivo de exclusão e reposição pelo endereço. Confira unidade, geografia e período do INE. No mapa, teste continente → distrito → concelho e zonas sem dados.
+4. Mantenha o catálogo local fora das demonstrações públicas. Compare desempenho sobre a mesma recolha, separando o primeiro pedido dos seguintes. Verifique a revalidação da API e o carregamento do mapa a pedido.
+5. Atualize README, histórico, documentos das fases, regras e competências na mesma alteração. Mantenha `.agents/skills` e `.github/skills` idênticas byte a byte. Use o [inventário](04.%20Documentation/SKILLS.md) para escolher a competência.
+6. Antes de cada commit, execute `python tools/project.py verify` para verificar versões, auditoria e pytest. Confirme 360, 768 e 1440 píxeis. Após alterações visuais, execute `python tools/qa_capture.py` e reveja as imagens. Regenere o cabeçalho com `python tools/render_branding.py` quando mudar a marca ou a versão.
+7. Confirme com o responsável o número SemVer, o envio do ramo principal e da etiqueta e a publicação antes de lançar uma versão. Siga o [procedimento de publicação](05.%20Go-Live/RELEASE.md). Termine com o estado Git e as verificações registados.

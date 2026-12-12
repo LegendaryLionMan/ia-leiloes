@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "eyebrow": "PORTUGAL   /   OBSERVATÓRIO IMOBILIÁRIO",
+  "title_white": "IA",
+  "title_gold": "Leilões",
+  "subtitle": "Leilões de imóveis em Portugal",
+  "description": "Compare preços, explore concelhos e acompanhe os anúncios que lhe interessam.",
+  "pills": [
+    "Mapa interativo",
+    "Análise de mercado",
+    "Favoritos"
+  ]
+}

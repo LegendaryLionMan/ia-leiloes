@@ -13,8 +13,8 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 from playwright.sync_api import sync_playwright
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from servidor import RAIZ, Pedido
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from ia_leiloes.servidor import RAIZ, Pedido
 
 
 class Medicao(Pedido):

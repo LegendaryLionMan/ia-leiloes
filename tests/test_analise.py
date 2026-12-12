@@ -3,8 +3,8 @@ from contextlib import nullcontext
 
 import pytest
 
-import analise
-from analise import comparar, resumir
+from ia_leiloes import analise
+from ia_leiloes.analise import comparar, resumir
 
 MERCADO = {"periodo": "2.º trimestre de 2026", "zonas": {"tavira": {"T2": 3310}}}
 LOTE = {
@@ -74,7 +74,7 @@ def test_fichas_reutilizadas_falhas_e_referencia_errada(tmp_path, monkeypatch):
 
 
 def test_tipologias_e_concelhos_homonimos():
-    from analise import tipo_ine
+    from ia_leiloes.analise import tipo_ine
 
     assert tipo_ine("T6 ou superior") == "T4+"
     assert tipo_ine("T1") == "T0/T1"

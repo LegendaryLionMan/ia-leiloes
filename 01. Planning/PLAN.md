@@ -8,3 +8,7 @@
 ## Entregas locais
 
 A tabela de acompanhamento com ordenação nos cabeçalhos, fotografias remotas, linhas expansíveis e comparação municipal por tipologia foi integrada no painel local. As [medições](../03.%20Testing/TESTING.md) permitem repetir a verificação do desempenho. A preparação do primeiro pedido ainda fica abaixo da meta de 3×.
+
+## Distribuição
+
+DIST-01 separa a demonstração pública de uma recolha pessoal. DIST-02 distribui a aplicação em ZIP e a demonstração em HTML. Rever esta divisão se a plataforma passar a ter um serviço alojado de atualização de anúncios. Consulte a [revisão](PROJECT-REVIEW.md) e as [ideias](IDEAS.md).

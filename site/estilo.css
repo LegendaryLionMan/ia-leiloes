@@ -31,6 +31,27 @@
 body {
   margin: 0;
 }
+#aviso-demo:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 14px;
+  gap: 2px 12px;
+  font-size: 14px;
+  background: var(--folha);
+  border-inline-start: 4px solid var(--sinal);
+}
+#aviso-demo a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.ver-exemplo {
+  font-size: 13px;
+  padding: 4px 7px;
+  margin-left: 3px;
+}
 button,
 summary,
 input,
@@ -482,6 +503,45 @@ tr:hover > td {
     scroll-behavior: auto !important;
     animation: none !important;
     transition: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --linha: currentColor;
+    --suave: var(--tinta);
+  }
+}
+@media print {
+  header,
+  .acoes,
+  #atlas,
+  #filtros,
+  .barra,
+  #ver-filtros,
+  .paginacao,
+  #lista td:last-child:not([colspan]),
+  #cabecalho th:last-child {
+    display: none !important;
+  }
+  .folha,
+  table {
+    max-height: none;
+    overflow: visible;
+    min-width: 0 !important;
+    table-layout: auto;
+  }
+  table,
+  th button,
+  .titulo,
+  td.numero {
+    white-space: normal !important;
+    font-size: 9pt;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  #lista tr td {
+    content-visibility: visible !important;
   }
 }
 .abrir-foto {
