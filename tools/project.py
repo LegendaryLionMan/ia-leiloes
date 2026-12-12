@@ -6,6 +6,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 RAIZ = Path(__file__).resolve().parents[1]
 ESTADO = RAIZ / "project-status.json"
@@ -158,7 +159,10 @@ def main():
         if op.acao == "verify":
             executar(py, "servidor.py", "build")
         testes = ["tests/test_project_hygiene.py"] if op.acao == "check" else ["tests"]
-        executar(py, "-m", "pytest", *testes, "-q", "--basetemp=.tmp/testes")
+        temporarios = RAIZ / ".tmp"
+        temporarios.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=temporarios, prefix="testes-") as pasta:
+            executar(py, "-m", "pytest", *testes, "-q", f"--basetemp={pasta}/pytest")
 
 
 if __name__ == "__main__":

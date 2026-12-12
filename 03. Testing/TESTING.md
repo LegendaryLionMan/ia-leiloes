@@ -4,7 +4,7 @@ Para DIST-01 e DIST-02, execute `python tools/project.py verify`. O conjunto inc
 
 ## Procedimento
 
-1. Executar `python -m pytest --basetemp=.tmp/testes`, `python tools/security_audit.py` e `git diff --check`.
+1. Executar `python tools/project.py verify` e `git diff --check`. O primeiro comando cria a pasta temporária isolada e executa a auditoria e o pytest.
 2. Rever as capturas em `.tmp/qa`. O Chromium testa as larguras de 360, 768 e 1440 píxeis, a navegação por teclado, a última linha, a paginação e a reposição da vista pelo endereço.
 3. Recolher o catálogo. Conferir referências de várias regiões, verificar a ligação pela linha e abrir uma ficha de cada modalidade. Inspecionar as imagens externas em rede e a navegação sem elas.
 4. Verificar a origem, a unidade €/m², os 12 meses, a tipologia e o território do INE. Conferir os motivos de exclusão e os concelhos homónimos.

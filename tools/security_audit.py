@@ -152,16 +152,14 @@ def scan_repo(root: Path = REPO_ROOT) -> list[dict[str, object]]:
             continue
 
         for lineno, line in enumerate(text.splitlines(), start=1):
-            for rule, pat in SECRET_PATTERNS:
-                match = pat.search(line)
-                if match:
-                    findings.append(
-                        {
-                            "file": rel.as_posix(),
-                            "line": lineno,
-                            "rule": rule,
-                        }
-                    )
+            if any(pat.search(line) for _, pat in SECRET_PATTERNS):
+                findings.append(
+                    {
+                        "file": rel.as_posix(),
+                        "line": lineno,
+                        "rule": "Possível credencial ou chave",
+                    }
+                )
             for rule, pat in USER_PATH_PATTERNS:
                 for match in pat.finditer(line):
                     user_seg = match.group(1).strip().strip(".,;:")

@@ -18,7 +18,6 @@ if not re.fullmatch(rf"{numero}\.{numero}\.{numero}", versao) or sys.argv[1:] !=
 historico = (raiz / "CHANGELOG.md").read_text(encoding="utf-8")
 if not re.search(r"^## " + re.escape(versao) + r"(?:\s|$)", historico, re.M):
     raise SystemExit("Falta uma entrada para a versão no histórico.")
-print(f"Versão {versao} verificada.")
 metadados = tomllib.loads((raiz / "pyproject.toml").read_text(encoding="utf-8"))
 marca = json.loads((raiz / "tools/branding.json").read_bytes())
 if marca["version"] != versao or metadados["project"]["version"] != versao:
@@ -32,3 +31,4 @@ for nome, trecho in {
 }.items():
     if trecho not in (raiz / nome).read_text(encoding="utf-8"):
         raise SystemExit(f"Falta a versão {versao} em {nome}.")
+print(f"Versão {versao} verificada.")
