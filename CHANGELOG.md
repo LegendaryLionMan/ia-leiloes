@@ -2,6 +2,13 @@
 
 As secções de versão são escritas pelo fluxo *Release on merge* depois de cada integração; a descrição da alteração vai no pedido de integração.
 
+## 0.1.1 · 12 de dezembro de 2026
+
+### Alterações
+- Remover a classificação de template do IA Leilões (#2)
+- docs: secção Related repos a apontar para o WebApp Boilerplate (#3)
+- Publicar uma versão em cada integração (1–4 pedidos → patch, 5+ → minor) (#4)
+
 ## 0.1.0 · 12 de dezembro de 2026
 
 Primeira versão do explorador imobiliário com recolha real, histórico local, mapa por concelho, pesquisa partilhável e acompanhamento na tabela.
