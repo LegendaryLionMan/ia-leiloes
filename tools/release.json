@@ -1,0 +1,55 @@
+{
+  "branch": "main",
+  "tag_prefix": "v",
+  "version_file": {
+    "path": "src/ia_leiloes/__init__.py",
+    "pattern": "__version__ = \"{version}\""
+  },
+  "files": [
+    {
+      "path": "pyproject.toml",
+      "pattern": "version = \"{version}\""
+    },
+    {
+      "path": "project-status.json",
+      "pattern": "\"versao\": \"{version}\""
+    },
+    {
+      "path": "tools/branding.json",
+      "pattern": "\"version\": \"{version}\""
+    },
+    {
+      "path": "site/index.html",
+      "pattern": "name=\"version\" content=\"{version}\""
+    },
+    {
+      "path": "README.md",
+      "pattern": "[versão v{version}]"
+    },
+    {
+      "path": "README.md",
+      "pattern": "releases/tag/v{version})"
+    }
+  ],
+  "changelog": {
+    "path": "CHANGELOG.md",
+    "unreleased": "",
+    "heading": "## {version} · {date_pt}",
+    "changes_heading": "### Alterações",
+    "pr_heading": "### Pedidos de integração"
+  },
+  "verify": "python tools/versao.py \"v$(python -c 'import json; print(json.load(open(\"project-status.json\", encoding=\"utf-8\"))[\"versao\"])')\"",
+  "check_workflows": [
+    "verify.yml"
+  ],
+  "publish": [
+    {
+      "workflow": "release.yml",
+      "ref": "tag"
+    },
+    {
+      "workflow": "pages.yml",
+      "ref": "branch"
+    }
+  ]
+}

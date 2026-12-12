@@ -2,6 +2,8 @@ name: Publicar versão
 on:
   push:
     tags: ['v*']
+  # Iniciado por auto-release.yml na nova etiqueta (etiquetas enviadas com GITHUB_TOKEN não iniciam fluxos).
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

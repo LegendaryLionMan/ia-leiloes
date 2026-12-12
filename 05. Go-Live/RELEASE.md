@@ -1,10 +1,13 @@
 # Publicar uma versão
 
-1. Obter confirmação do responsável para o número SemVer, a integração em main, a etiqueta e a GitHub Release. Por omissão propor o incremento do último número. A primeira publicação é v0.1.0.
-2. Sincronizar `project-status.json`, `pyproject.toml`, `src/ia_leiloes/__init__.py`, `tools/branding.json`, `site/index.html`, README e histórico. Rever o texto dos anexos em `tools/release_package.py`. Gerar o banner e a galeria e rever as imagens.
-3. Executar `python tools/project.py verify` e `python tools/versao.py v0.1.0`, substituindo o número pela versão aprovada. Após o commit, ensaiar `python tools/release_package.py v0.1.0`. O ZIP usa os ficheiros do commit HEAD. O HTML público usa apenas exemplos.
-4. Enviar o ramo de trabalho e integrar por pedido de integração após `merge-ready`. Confirmar o SHA de `origin/main` e as verificações nesse commit. Criar a etiqueta anotada nesse SHA e enviar exclusivamente a etiqueta aprovada.
-5. O fluxo [Publicar versão](../.github/workflows/release.yml) repete os testes e executa `gh release create` com o ZIP, o HTML e SHA256SUMS.txt. Conferir os três anexos, recalcular as somas após transferência e verificar o endereço de Pages. Para corrigir uma versão já publicada, criar outra versão.
+Cada pedido de integração aceite em `main` publica uma versão: menos de 5 pedidos na versão → incremento do último número (`v0.1.0` → `v0.1.1`), 5 ou mais → incremento do número do meio (`v0.1.4` → `v0.2.0`); o primeiro número só muda com aprovação do responsável (Actions → *Release on merge* → Run workflow → `bump: major`).
+
+O fluxo `.github/workflows/auto-release.yml` e `tools/auto_release.py` (do WebApp Boilerplate), configurados em `tools/release.json`, atualizam `project-status.json`, `pyproject.toml`, `src/ia_leiloes/__init__.py`, `tools/branding.json`, `site/index.html` e o README, acrescentam ao histórico a secção `## X.Y.Z · data` com a lista de pedidos, abrem e integram o pedido `release: vX.Y.Z` depois de `merge-ready`, criam a etiqueta e iniciam [Publicar versão](../.github/workflows/release.yml) e Pages. O passo *Só o fluxo de publicação altera a versão* rejeita qualquer pedido que altere a versão, seja qual for o assistente ou a pessoa.
+
+1. No pedido de integração, descreva a alteração no [histórico](../CHANGELOG.md) e não altere a versão nem crie etiquetas. Rever o texto dos anexos em `tools/release_package.py` quando mudarem.
+2. Depois da integração, o fluxo *Release on merge* inicia `merge-ready` no pedido `release: vX.Y.Z`, integra-o, cria a etiqueta anotada no commit da integração e inicia *Publicar versão*, que repete os testes e executa `gh release create` com o ZIP, o HTML e SHA256SUMS.txt.
+3. Conferir os três anexos, recalcular as somas após transferência e verificar o endereço de Pages. Para corrigir uma versão já publicada, integre outra alteração (nova versão).
+4. Se o fluxo falhar (verificação falhada ou conflito), corrija a causa e execute *Release on merge* à mão; uma versão integrada mas sem etiqueta é concluída na execução seguinte. Na primeira versão, o GitHub retém as execuções do bot do Actions até o responsável as aprovar uma vez.
 
 ## Gestão do repositório
 
