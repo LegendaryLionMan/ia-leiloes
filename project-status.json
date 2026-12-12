@@ -1,10 +1,20 @@
 {
   "nome": "IA Leilões",
+  "name": "IA Leilões",
+  "slug": "ia-leiloes",
+  "kind": "project",
+  "stage": "02",
+  "focus": "Conferir anúncios e manter a distribuição local e a demonstração pública.",
+  "boilerplate": [
+    {"repositorio": "LegendaryLionMan/legendarylionman-webapp-boilerplate", "versao": "v1.0.1", "revisao": "41748f34c5f2808ef0adef1a2ea9261228159e4d"},
+    {"repositorio": "LegendaryLionMan/legendarylionman-m5stack-stopwatch-boilerplate", "versao": "v1.7.0", "revisao": "c88085dc4e0e003b8ae36bf48fce81f1c1fc245d"}
+  ],
   "versao": "0.1.0",
   "fase": "02. Implementation",
   "estado": "Em desenvolvimento no GitHub",
   "github": {
     "repositorio": "LegendaryLionMan/ia-leiloes",
+    "homepage": "https://legendarylionman.github.io/ia-leiloes/",
     "descricao": "Painel de leilões imobiliários em Portugal com mapa por concelho, pesquisa e comparação com vendas residenciais por m².",
     "topicos": [
       "leiloes",
@@ -16,7 +26,13 @@
       "cartografia",
       "leaflet",
       "python",
-      "sqlite"
+      "sqlite",
+      "github-template",
+      "offline-first",
+      "webapp",
+      "playwright",
+      "responsive-design",
+      "zero-build"
     ]
   }
 }

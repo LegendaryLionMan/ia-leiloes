@@ -1,4 +1,7 @@
 'use strict';
+const pacote = document.getElementById('pacote')
+  ? JSON.parse(document.getElementById('pacote').textContent)
+  : null;
 let territorio,
   concelhosPorDistrito,
   mapa,
@@ -9,6 +12,7 @@ let territorio,
   distritoDesenhado;
 const paleta = ['#bddfc4', '#78b49c', '#36886f', '#176047', '#073f34'];
 async function carregarMapa() {
+  if (pacote) return pacote.limites;
   const estilo = document.createElement('link');
   estilo.rel = 'stylesheet';
   estilo.href = 'leaflet/leaflet.css';
@@ -51,7 +55,7 @@ function iniciarMapa(dados) {
   const alternar = document.createElement('button');
   alternar.textContent = 'Mostrar ruas';
   alternar.setAttribute('aria-pressed', 'false');
-  el('mapa').after(alternar);
+  if (!pacote) el('mapa').after(alternar);
   alternar.onclick = () => {
     if (mapa.hasLayer(ruas)) mapa.removeLayer(ruas);
     else ruas.addTo(mapa);

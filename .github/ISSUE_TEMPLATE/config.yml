@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dúvidas e sugestões da comunidade
+    url: https://github.com/LegendaryLionMan/ia-leiloes/discussions
+    about: Converse sobre o painel ou as fontes de dados.
+  - name: Segurança
+    url: https://github.com/LegendaryLionMan/ia-leiloes/security/advisories/new
+    about: Comunique vulnerabilidades em privado.

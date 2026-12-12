@@ -1,6 +1,18 @@
-# Organização
+# Organização e manutenção
 
-A raiz contém o ponto de entrada e os documentos de navegação. A interface vive em site/, a automação em tools/, os testes em tests/ e as decisões em docs/. A pasta .github/ guarda os fluxos de integração e modelos de colaboração. Dados recolhidos, capturas de verificação e material temporário ficam em .tmp/, excluída do Git. AGENTS.md concentra as instruções comuns aos assistentes.
-As seis fases numeradas de 00 a 05 alojam requisitos, planeamento, implementação, testes, manual e publicação. docs/ mantém esta política canónica. qa_screenshots/ contém apenas imagens selecionadas para documentação.
-dados/ contém a referência estatística identificada e datada do INE. As fotografias são servidas pela origem. A análise de cada anúncio é da responsabilidade de analise.py.
-fonte.py gere as ligações públicas e a paginação do e-Leilões. servidor.py coordena recolhas, SQLite e HTTP. tools/medir_painel.py usa o catálogo local e um navegador temporário, sem alterar as preferências pessoais.
+Esta política e [AGENTS.md](../AGENTS.md) concentram as regras do projeto. A raiz contém apenas o ponto de entrada de compatibilidade, os guias, a licença, a configuração e os diretórios identificados em `tests/test_project_hygiene.py`.
+
+| Caminho | Responsabilidade |
+|---|---|
+| 00 a 05 | Requisitos, planeamento, implementação, testes, documentação e publicação |
+| src/ia_leiloes/ | Pacote Python de produção, incluindo análise, coletor, servidor e gerador de HTML |
+| site/ | Interface sem compilação, Leaflet com licença própria e cartografia |
+| dados/ | Série estatística municipal identificada e datada |
+| tools/ | Manutenção, publicação, ensaios e configuração da identidade visual |
+| tests/ | Testes unitários, de estrutura e de navegador |
+| qa_screenshots/ | Seis vistas de demonstração e a captura do painel local usada no README |
+| .agents/skills/ e .github/skills/ | Duas cópias idênticas de cada competência |
+| .github/ e .githooks/ | Colaboração, integração contínua e proteção local do ramo principal |
+| .tmp/ e dist/ | Base pessoal, ensaios e distribuições geradas, excluídos do Git |
+
+Guarde decisões em PLAN.md e problemas em BUG_REPORT.md. Atualize o documento existente. Mantenha os apontadores dos assistentes breves, sem instruções concorrentes. Não guarde segredos, caminhos pessoais, cópias do projeto, planos duplicados, relatórios avulsos ou capturas temporárias na raiz.

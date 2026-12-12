@@ -1,0 +1,13 @@
+# Arquitetura técnica
+
+O [mapa de módulos](../02.%20Implementation/MODULES.md) identifica os componentes. A interface usa HTML, CSS e JavaScript nativos. A aplicação local serve os ficheiros e as rotas `/api/catalogo` e `/api/zonas`. A primeira devolve a recolha mais recente, os detalhes disponíveis e os valores anteriores. A segunda fornece os nomes para filtrar sem carregar polígonos. Consulte a [implementação](../02.%20Implementation/README.md) para os critérios de atualização.
+
+## Distribuição autónoma
+
+O gerador inclui os estilos, o JavaScript, Leaflet, limites administrativos e um bloco de dados JSON. Os carateres de abertura de etiquetas são escapados para impedir que texto de um anúncio feche o bloco. Em ficheiro local os filtros ficam no fragmento do endereço. Em HTTP usam os parâmetros de pesquisa. Imagens e ruas externas ficam desativadas no ficheiro autónomo.
+
+O modo normal de construção não consulta a base. `--catalogo-local` incorpora um retrato datado para uso pessoal. A geração de Pages e dos anexos usa explicitamente o modo de demonstração. Os ficheiros de saída ficam em dist/. O servidor lê a base em .tmp/ na cópia de trabalho e em .ia-leiloes/ na pasta pessoal numa instalação normal do pacote.
+
+## Referência estatística
+
+O desvio percentual usa a mediana das vendas em €/m² por município e grupo de tipologia nos 12 meses do período do indicador 0012241. O preço usado é o maior entre o mínimo e o lance. O cálculo exige habitação, área positiva e territorialidade coerente. A identificação de direitos parciais é heurística.

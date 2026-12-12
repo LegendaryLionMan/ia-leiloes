@@ -2,6 +2,8 @@
 
 ## Implementação local
 
+O código Python encontra-se em `src/ia_leiloes/`. Consulte os [módulos](MODULES.md) e o [guia técnico](../04.%20Documentation/TECHNICAL.md). O comando `python servidor.py` encaminha as operações para o pacote.
+
 Python e SQLite mantêm observações completas datadas. O navegador consulta a última recolha e cruza pesquisa textual e filtros com um mapa distrital empacotado localmente. O coletor guarda o caminho da capa e consulta as fichas para obter área privativa, tipologia e excertos de sinais. Os detalhes em SQLite são reutilizados por 24 horas. O catálogo continua disponível quando a consulta de um detalhe falha.
 
 A API cruza cada lote com a recolha imediatamente anterior e os valores municipais de `dados/medianas.json`. O comando `tools/atualizar_ine.py` verifica o código 0012241, a unidade e a janela de 12 meses. Seleciona municípios e tipologias antes de substituir o ficheiro. A 12 de dezembro de 2026, o pedido direto ao INE excedeu o tempo de espera. A leitura da resposta via Jina Reader coincidiu com as 215 medianas guardadas de 56 concelhos. O indicador, o período e os valores de Tavira tinham sido confrontados com a consulta oficial durante o planeamento.

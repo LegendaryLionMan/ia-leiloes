@@ -1,5 +1,7 @@
 # Verificação
 
+Para DIST-01 e DIST-02, execute `python tools/project.py verify`. O conjunto inclui testes sem rede, isolamento entre HTML pessoal e demonstração, deteção de segredos sem reprodução de valores, galeria e coerência de versões. Execute `python tools/release_package.py v0.1.0` sobre o commit aprovado e confronte os anexos com as somas distribuídas.
+
 ## Procedimento
 
 1. Executar `python -m pytest --basetemp=.tmp/testes`, `python tools/security_audit.py` e `git diff --check`.

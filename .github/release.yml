@@ -1,0 +1,16 @@
+changelog:
+  exclude:
+    labels: [ignore-for-release]
+  categories:
+    - title: Catálogo e análise de mercado
+      labels: [dados, mercado]
+    - title: Interface e cartografia
+      labels: [ui, mapa, accessibility]
+    - title: Correções
+      labels: [bug]
+    - title: Documentação e assistentes
+      labels: [documentation, skills]
+    - title: Automação e dependências
+      labels: [ci, dependencies]
+    - title: Outras alterações
+      labels: ["*"]

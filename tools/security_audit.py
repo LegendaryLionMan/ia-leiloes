@@ -1,27 +1,63 @@
-"""tools/security_audit.py — Portable secret, private-key & hardcoded user-path scanner."""
+"""Detetar segredos, chaves privadas e caminhos pessoais sem imprimir os valores."""
+
 from __future__ import annotations
 
 import argparse
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 SKIP_DIRS = {
-    ".git", "__pycache__", ".pytest_cache", ".venv", "venv",
-    "dist", "build", "qa_screenshots", "node_modules", ".meta", ".tmp",
+    ".git",
+    "__pycache__",
+    ".pytest_cache",
+    ".venv",
+    "venv",
+    "dist",
+    "build",
+    "qa_screenshots",
+    "node_modules",
+    ".meta",
+    ".tmp",
 }
 SKIP_EXTENSIONS = {
-    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".bmp",
-    ".mp3", ".wav", ".flac", ".mp4", ".mov", ".webm",
-    ".db", ".db-wal", ".db-shm", ".pyc", ".woff", ".woff2",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".gif",
+    ".ico",
+    ".bmp",
+    ".mp3",
+    ".wav",
+    ".flac",
+    ".mp4",
+    ".mov",
+    ".webm",
+    ".db",
+    ".db-wal",
+    ".db-shm",
+    ".pyc",
+    ".woff",
+    ".woff2",
 }
 
 ALLOWED_PLACEHOLDER_USERS = {
-    "<user>", "<username>", "user", "username", "yourname", "your-user",
-    "alice", "bob", "runner", "vscode", "codespace", "developer", "...",
+    "<user>",
+    "<username>",
+    "user",
+    "username",
+    "yourname",
+    "your-user",
+    "alice",
+    "bob",
+    "runner",
+    "vscode",
+    "codespace",
+    "developer",
+    "...",
 }
 
 SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
@@ -46,25 +82,44 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 USER_PATH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("hardcoded_windows_user_path", re.compile(r"[A-Za-z]:\\Users\\([^\\\s\"'`<>)\]]+)", re.IGNORECASE)),
-    ("hardcoded_macos_user_path", re.compile(r"(?<![A-Za-z0-9_])/Users/([^/\s\"'`<>)\]]+)")),
-    ("hardcoded_linux_user_path", re.compile(r"(?<![A-Za-z0-9_])/home/([^/\s\"'`<>)\]]+)")),
+    (
+        "hardcoded_windows_user_path",
+        re.compile(r"[A-Za-z]:\\Users\\([^\\\s\"'`<>)\]]+)", re.IGNORECASE),
+    ),
+    (
+        "hardcoded_macos_user_path",
+        re.compile(r"(?<![A-Za-z0-9_])/Users/([^/\s\"'`<>)\]]+)"),
+    ),
+    (
+        "hardcoded_linux_user_path",
+        re.compile(r"(?<![A-Za-z0-9_])/home/([^/\s\"'`<>)\]]+)"),
+    ),
 ]
 
 
 def _candidate_files(root: Path) -> list[Path]:
-    """Use ``git ls-files`` when inside a git repo, plus fallback walk for pre-init repos."""
+    """Usar o índice de Git ou percorrer pastas numa cópia sem histórico."""
     git_dir = root / ".git"
     if git_dir.exists():
         try:
             proc = subprocess.run(
-                ["git", "-C", str(root), "ls-files", "--cached", "--others", "--exclude-standard"],
+                [
+                    "git",
+                    "-C",
+                    str(root),
+                    "ls-files",
+                    "-z",
+                    "--cached",
+                    "--others",
+                    "--exclude-standard",
+                ],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 timeout=15,
                 check=True,
             )
-            files = [root / line for line in proc.stdout.splitlines() if line.strip()]
+            files = [root / line for line in proc.stdout.split("\0") if line.strip()]
             if files:
                 return files
         except Exception:
@@ -73,7 +128,7 @@ def _candidate_files(root: Path) -> list[Path]:
 
 
 def scan_repo(root: Path = REPO_ROOT) -> list[dict[str, object]]:
-    """Return findings for secrets, private keys, or hardcoded personal user paths."""
+    """Devolver apenas o ficheiro, a linha e a regra que originou a ocorrência."""
     root = Path(root).resolve()
     findings: list[dict[str, object]] = []
     self_path = Path(__file__).resolve()
@@ -100,39 +155,46 @@ def scan_repo(root: Path = REPO_ROOT) -> list[dict[str, object]]:
             for rule, pat in SECRET_PATTERNS:
                 match = pat.search(line)
                 if match:
-                    findings.append({
-                        "file": rel.as_posix(),
-                        "line": lineno,
-                        "rule": rule,
-                        "snippet": match.group(0)[:36],
-                    })
+                    findings.append(
+                        {
+                            "file": rel.as_posix(),
+                            "line": lineno,
+                            "rule": rule,
+                        }
+                    )
             for rule, pat in USER_PATH_PATTERNS:
                 for match in pat.finditer(line):
                     user_seg = match.group(1).strip().strip(".,;:")
-                    if user_seg.lower() in ALLOWED_PLACEHOLDER_USERS or user_seg.startswith("<"):
+                    if (
+                        user_seg.lower() in ALLOWED_PLACEHOLDER_USERS
+                        or user_seg.startswith("<")
+                    ):
                         continue
-                    findings.append({
-                        "file": rel.as_posix(),
-                        "line": lineno,
-                        "rule": rule,
-                        "snippet": match.group(0)[:40],
-                    })
+                    findings.append(
+                        {
+                            "file": rel.as_posix(),
+                            "line": lineno,
+                            "rule": rule,
+                        }
+                    )
     return findings
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Secret, private-key & hardcoded-path scanner")
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
 
     findings = scan_repo(args.root)
     if findings:
-        print(f"SECURITY AUDIT FAILED ({len(findings)} finding(s)):")
+        print(f"Auditoria reprovada · {len(findings)} ocorrências")
         for f in findings:
-            print(f"  [{f['rule']}] {f['file']}:{f['line']} -> {f['snippet']}")
+            print(f"  [{f['rule']}] {f['file']}:{f['line']}")
         return 1
 
-    print("SECURITY AUDIT PASSED: 0 secrets, private keys, or hardcoded user paths found.")
+    print(
+        "Auditoria aprovada · Sem segredos, chaves privadas ou caminhos pessoais detetados."
+    )
     return 0
 
 

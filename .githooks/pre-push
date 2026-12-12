@@ -1,0 +1,16 @@
+#!/bin/sh
+# Preservar o fluxo de revisão e evitar envios baseados numa versão antiga.
+set -eu
+principal=$(git ls-remote --heads "$1" refs/heads/main | cut -f1)
+while read -r local_ref local_oid remote_ref remote_oid
+do
+    if [ "$remote_ref" = refs/heads/main ]; then
+        echo 'Envio recusado. Integre as alterações em main através de um pedido de integração.' >&2
+        exit 1
+    fi
+    case "$local_ref" in refs/heads/*) ;; *) continue ;; esac
+    if [ -n "$principal" ] && ! git merge-base --is-ancestor "$principal" "$local_oid"; then
+        echo 'Ramo desatualizado. Obtenha origin/main e integre as mudanças antes de enviar.' >&2
+        exit 1
+    fi
+done

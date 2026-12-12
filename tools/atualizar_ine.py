@@ -9,8 +9,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.request import urlopen
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from analise import INE, normal
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from ia_leiloes.analise import INE, normal
 
 
 def converter(dados):

@@ -1,5 +1,7 @@
 'use strict';
 const el = (id) => document.getElementById(id);
+const ficheiro = location.protocol === 'file:';
+const consulta = () => (ficheiro ? location.hash.slice(1) : location.search);
 const campos = el('filtros').elements;
 const normal = (s) =>
   String(s ?? '')
@@ -194,10 +196,10 @@ function decrescente(chave) {
 function guardarEndereco(params) {
   params.set('ordem', ordem);
   params.set('sentido', sentido);
-  if ('?' + params !== location.search)
-    history.replaceState(null, '', '?' + params);
+  if ('?' + params !== consulta())
+    history.replaceState(null, '', (ficheiro ? '#?' : '?') + params);
   const rotulo =
-    localStorage.getItem('pesquisa') === location.search
+    localStorage.getItem('pesquisa') === consulta()
       ? 'Pesquisa guardada'
       : 'Guardar pesquisa';
   atualizarTexto(el('guardar'), rotulo);
@@ -317,6 +319,7 @@ function ordenar() {
     catalogoOrdenado = { ordem, sentido, lotes: itens };
 }
 function foto(i, pai) {
+  if (pacote) return;
   if (i.capa?.includes('_Automaticas')) return;
   if (!/^files\/[^?#]+\.(jpe?g|png|webp)$/i.test(i.capa || '')) return;
   const caminho =
@@ -414,7 +417,7 @@ function ordenarPor(chave) {
   pagina = 0;
   recolherDetalhe();
   ordenar();
-  guardarEndereco(new URLSearchParams(location.search));
+  guardarEndereco(new URLSearchParams(consulta()));
   tabela.scrollTop = 0;
   desenhar();
 }
@@ -602,6 +605,12 @@ function criarLinha(i, chaves) {
     assinalar();
     if (apenasFavoritos) mostrar(true);
   };
+  if (pacote?.dados.demonstracao) {
+    const ver = elemento('button', 'Detalhes', acoes);
+    ver.className = 'ver-exemplo';
+    ver.onclick = () => titulo.click();
+    return tr;
+  }
   const link = elemento('a', 'Anúncio ↗', acoes);
   link.className = 'acao';
   link.href =
@@ -611,12 +620,14 @@ function criarLinha(i, chaves) {
   return tr;
 }
 async function iniciar() {
-  const [dados, zonas] = await Promise.all([
-    fetch('/api/catalogo').then((r) => r.json()),
-    fetch('/api/zonas')
-      .then((r) => r.json())
-      .catch(() => ({})),
-  ]);
+  const [dados, zonas] = pacote
+    ? [pacote.dados, pacote.zonas]
+    : await Promise.all([
+        fetch('/api/catalogo').then((r) => r.json()),
+        fetch('/api/zonas')
+          .then((r) => r.json())
+          .catch(() => ({})),
+      ]);
   if (!Object.keys(zonas).length) {
     el('ver-mapa').disabled = true;
     el('ver-mapa').textContent = 'Mapa indisponível';
@@ -637,10 +648,13 @@ async function iniciar() {
       ].join(' '),
     );
   }
-  el('estado').textContent = dados.atualizado
-    ? 'e-Leilões · Atualizado em ' +
-      new Date(dados.atualizado).toLocaleString('pt-PT')
-    : 'Catálogo local · Data de recolha indisponível';
+  el('aviso-demo').hidden = !dados.demonstracao;
+  el('estado').textContent = dados.demonstracao
+    ? 'Exemplos interativos · Medianas municipais do INE'
+    : dados.atualizado
+      ? 'e-Leilões · Atualizado em ' +
+        new Date(dados.atualizado).toLocaleString('pt-PT')
+      : 'Catálogo local · Data de recolha indisponível';
   concelhosPorDistrito = zonas;
   for (const nome of [
     ...new Set([
@@ -649,7 +663,7 @@ async function iniciar() {
     ]),
   ].sort((a, b) => a.localeCompare(b, 'pt')))
     campos.zona.add(new Option(nome, nome));
-  aplicar(new URLSearchParams(location.search));
+  aplicar(new URLSearchParams(consulta()));
 }
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && el('colunas').open) {
@@ -727,7 +741,7 @@ el('favoritos').onclick = () => {
   mostrar();
 };
 el('guardar').onclick = () => {
-  localStorage.setItem('pesquisa', location.search);
+  localStorage.setItem('pesquisa', consulta());
   el('recuperar').hidden = false;
   el('guardar').textContent = 'Pesquisa guardada';
 };

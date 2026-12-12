@@ -1,8 +1,13 @@
 # Histórico
 
-## 0.1.0 · Em desenvolvimento
+## 0.1.0 · 12 de dezembro de 2026
 
-Primeira versão do explorador imobiliário com recolha real, histórico local, mapa distrital, pesquisa partilhável, acompanhamento e simulador.
+Primeira versão do explorador imobiliário com recolha real, histórico local, mapa por concelho, pesquisa partilhável e acompanhamento na tabela.
+
+- Pacote Python, CLI, HTML autónomo e demonstração em GitHub Pages com exemplos fictícios.
+- Cabeçalho cartográfico e galeria de seis vistas. Licença MIT para o código original.
+- Testes de estrutura, competências espelhadas, proteção de main, análise estática e publicação de ZIP, HTML e somas SHA-256.
+- Auditoria sem exposição de valores detetados nos registos.
 
 ## Atlas interativo
 Mapa Leaflet com limites municipais, comparação entre zonas, seleção persistente e cartografia de ruas opcional.

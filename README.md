@@ -1,14 +1,35 @@
-# IA Leilões
+<p align="center"><img src="04.%20Documentation/header-banner.png" alt="IA Leilões — Leilões de imóveis em Portugal" width="100%"></p>
 
-[Verificações no GitHub Actions](https://github.com/LegendaryLionMan/ia-leiloes/actions/workflows/verificar.yml) · [Comunicar um problema](https://github.com/LegendaryLionMan/ia-leiloes/issues/new/choose) · [Histórico de alterações](CHANGELOG.md)
+<h1 align="center">IA Leilões</h1>
+
+<p align="center">
+  <a href="https://github.com/LegendaryLionMan/ia-leiloes/releases/latest"><img src="https://img.shields.io/github/v/release/LegendaryLionMan/ia-leiloes?label=vers%C3%A3o&color=176047" alt="Última versão"></a>
+  <a href="https://github.com/LegendaryLionMan/ia-leiloes/actions/workflows/verify.yml"><img src="https://github.com/LegendaryLionMan/ia-leiloes/actions/workflows/verify.yml/badge.svg" alt="Verificar projeto"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-176047" alt="Licença MIT"></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-24597a" alt="Python 3.11 ou superior">
+</p>
+
+<p align="center"><a href="https://legendarylionman.github.io/ia-leiloes/"><b>Experimentar no navegador</b></a> · <a href="https://github.com/LegendaryLionMan/ia-leiloes/releases/latest"><b>Descarregar a aplicação</b></a> · <a href="https://github.com/LegendaryLionMan/ia-leiloes/discussions">Discussões</a> · <a href="https://github.com/LegendaryLionMan/ia-leiloes/issues/new/choose">Comunicar um problema</a></p>
 
 Painel em português europeu para descobrir imóveis em venda pública, comparar zonas e investigar o preço de cada anúncio. A tabela, o mapa e os indicadores respondem aos mesmos filtros. Cada ficha inclui a referência e a ligação ao anúncio oficial do e-Leilões.
 
-![Painel do IA Leilões com a análise de mercado no distrito de Faro](qa_screenshots/painel-faro.png)
+**Anúncios reais** — Descarregue o ZIP da [versão v0.1.0](https://github.com/LegendaryLionMan/ia-leiloes/releases/tag/v0.1.0) e siga o arranque rápido. A [demonstração](https://legendarylionman.github.io/ia-leiloes/) e o HTML disponível na mesma versão usam 36 anúncios fictícios para explorar a aplicação sem instalar Python.
+
+![Análise de mercado em Faro na aplicação local](qa_screenshots/painel-faro.png)
+
+## Galeria da demonstração
+
+| Telemóvel · Escuro | Telemóvel · Mercado | Tablet · Mapa |
+|:---:|:---:|:---:|
+| ![Leilões](qa_screenshots/01_mobile_dark.png) | ![Desvios](qa_screenshots/02_mobile_light.png) | ![Mapa municipal](qa_screenshots/03_tablet_portrait.png) |
+
+| Tablet · Localização | Computador · Mercado | Computador · Sem rede |
+|:---:|:---:|:---:|
+| ![Concelhos](qa_screenshots/04_tablet_landscape.png) | ![Mercado](qa_screenshots/05_desktop.png) | ![Detalhe](qa_screenshots/06_desktop_offline.png) |
 
 ## 🚀 Arranque rápido
 
-Para obter o código pela primeira vez, use uma conta com acesso ao repositório.
+Extraia o ZIP numa pasta ou obtenha o código com Git.
 
 ```sh
 git clone https://github.com/LegendaryLionMan/ia-leiloes.git
@@ -23,6 +44,8 @@ python servidor.py servir
 ```
 
 Abra o [painel local](http://127.0.0.1:8765). A primeira recolha requer Internet. Para atualizar, repita o comando de recolha e recarregue a página. A aplicação usa a biblioteca padrão de Python e serve apenas em 127.0.0.1.
+
+Para consultar a sua recolha sem rede, execute `python servidor.py build --catalogo-local` e abra `dist/ia-leiloes-local.html`. Guarde esse ficheiro em privado. O comando `python servidor.py build` gera a demonstração sem recorrer à sua base.
 
 ## 🔎 Filtros e pesquisas
 
@@ -73,15 +96,15 @@ O servidor comprime as respostas e reutiliza o catálogo preparado até haver al
 | [04. Documentation](04.%20Documentation/USER_MANUAL.md) | Manual de utilização |
 | [05. Go-Live](05.%20Go-Live/RELEASE.md) | Versões, publicação e configuração do GitHub |
 
-A interface está em `site/`, o servidor em `servidor.py`, os testes em `tests/` e a automação em `tools/`. Para trabalhar com Codex, Claude, Gemini ou Copilot, comece pelas [instruções de manutenção](AGENTS.md).
+A interface está em `site/`, o pacote em `src/ia_leiloes/`, os testes em `tests/` e a automação em `tools/`. Para trabalhar com Codex, Claude, Gemini ou Copilot, comece pelas [instruções de manutenção](AGENTS.md). Consulte o [guia de desenvolvimento](04.%20Documentation/DEVELOPMENT.md) e a [revisão dos dois modelos de origem](01.%20Planning/PROJECT-REVIEW.md).
 
 ## 🧪 Testes e dependências
 
 ```sh
-python -m pip install pytest playwright
+python -m pip install -e ".[dev]"
 python -m playwright install chromium
-python -m pytest --basetemp=.tmp/testes
-python tools/security_audit.py
+python tools/project.py doctor --offline
+python tools/project.py verify
 ```
 
 Os testes de navegador abrangem telemóvel, tablet e computador. Leaflet está incluído com licença própria. Shapely é necessário apenas para regenerar os limites cartográficos.
@@ -91,3 +114,7 @@ Os testes de navegador abrangem telemóvel, tablet e computador. Leaflet está i
 A versão de desenvolvimento e os tópicos do GitHub estão no [manifesto](project-status.json). O fluxo de release valida a etiqueta SemVer, executa a verificação e publica o arquivo ZIP com soma SHA-256 após o envio de uma etiqueta aprovada. Consulte o [histórico](CHANGELOG.md) e o [procedimento de publicação](05.%20Go-Live/RELEASE.md).
 
 Pesquisas com várias zonas, notificações automáticas e integração de Finanças e ESTAMO estão no [plano de evolução](01.%20Planning/PLAN.md).
+
+## Licença e atribuições
+
+O código original usa a [licença MIT](LICENSE). O [Leaflet](site/leaflet/LICENSE) mantém a sua licença. O catálogo, as fotografias, os dados estatísticos e os limites geográficos pertencem às respetivas fontes. A aplicação é independente do e-Leilões e do INE. Consulte a [política de segurança](SECURITY.md) e o [guia de contribuição](.github/CONTRIBUTING.md).
