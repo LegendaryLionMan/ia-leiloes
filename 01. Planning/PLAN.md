@@ -4,3 +4,7 @@
 2. Acrescentar pesquisas com várias zonas e notificações de novos imóveis.
 3. Integrar Finanças e ESTAMO após validar acesso, cobertura e condições por fonte.
 4. Preparar a tradução da interface depois de estabilizar o vocabulário português.
+
+## Entregas locais
+
+A tabela de acompanhamento com ordenação nos cabeçalhos, fotografias remotas, linhas expansíveis e comparação municipal por tipologia foi integrada no painel local. As [medições](../03.%20Testing/TESTING.md) permitem repetir a verificação do desempenho. A preparação do primeiro pedido ainda fica abaixo da meta de 3×.

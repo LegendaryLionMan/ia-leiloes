@@ -1,4 +1,136 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#123d34"><title>IA Leilões · Explorar imóveis</title><link rel="stylesheet" href="leaflet/leaflet.css"><link rel="stylesheet" href="estilo.css"><script defer src="leaflet/leaflet.js"></script><script defer src="mapa.js"></script><script defer src="app.js"></script></head><body><header><strong>IA Leilões</strong><nav><button id="explorar">Explorar</button><button id="favoritos">A acompanhar</button></nav></header><main><section class="intro"><div><small>IMOBILIÁRIO · PORTUGAL</small><h1>Painel de imóveis</h1><p id="estado" role="status">A carregar o catálogo…</p></div><button id="guardar">Guardar pesquisa</button></section><section id="indicadores" aria-label="Indicadores da seleção"></section><form id="filtros"><label>Local ou referência<input name="texto" type="search" placeholder="Pesquisar concelho ou lote"></label><label>Distrito<select name="zona"><option value="">Todos os distritos</option></select></label><label>Concelho<select name="concelho"><option value="">Todos os concelhos</option></select></label><label>Valor mínimo até (€)<input type="number" min="0" name="limite" placeholder="Sem limite"></label><label>Ordenar por<select name="ordem"><option value="fim">Fim da venda</option><option value="preco">Menor preço</option><option value="desconto">Maior redução face à base</option></select></label><button type="reset">Limpar</button></form><button id="recuperar" hidden>Repor pesquisa guardada</button><section class="grelha"><div class="resultados"><h2 id="contagem" aria-live="polite">Resultados</h2><div class="folha" tabindex="0" aria-label="Tabela de imóveis, deslocável horizontalmente"><table><thead><tr><th scope="col">Imóvel / referência</th><th scope="col">Concelho</th><th scope="col">Valor mínimo</th><th scope="col">Lance atual</th><th scope="col">Encerramento</th></tr></thead><tbody id="lista"></tbody></table></div><div class="paginacao"><button id="anterior">Anterior</button><span id="pagina"></span><button id="seguinte">Seguinte</button></div></div><aside><div class="cab-mapa"><div><small>ATLAS IMOBILIÁRIO</small><h2 id="regiao">Portugal continental</h2></div><button id="continente">Ver continente</button></div>
-<label>Colorir zonas por<select id="metrica"><option value="total">Número de imóveis</option><option value="preco">Menor valor mínimo</option><option value="reducao">Maior redução face à base</option></select></label>
-<div id="mapa" aria-label="Mapa interativo de Portugal continental"></div>
-<div id="legenda"></div><div id="zonas-destaque" aria-label="Zonas em destaque"></div><p id="leitura" aria-live="polite"></p><small>Limites CAOP · agregação por zona</small></aside></section></main><dialog id="ficha"><button id="fechar">Fechar</button><article></article></dialog></body></html>
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#112e29" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>IA Leilões · Observatório imobiliário</title>
+
+    <link rel="stylesheet" href="estilo.css" />
+
+    <script defer src="mapa.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="marca"><span aria-hidden="true">IA</span> Leilões</div>
+      <nav aria-label="Catálogo">
+        <button id="explorar" aria-pressed="true">Explorar</button
+        ><button id="favoritos" aria-pressed="false">A acompanhar</button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1>Leilões de imóveis</h1>
+          <p id="estado" role="status">A consultar a última recolha…</p>
+        </div>
+        <div class="acoes">
+          <button id="guardar">Guardar pesquisa</button
+          ><button id="recuperar" hidden>Repor pesquisa</button>
+        </div>
+      </section>
+      <section id="indicadores" aria-label="Indicadores da seleção"></section>
+      <button id="ver-filtros" aria-expanded="false" aria-controls="filtros">
+        Filtros de pesquisa
+      </button>
+      <form id="filtros">
+        <label
+          >Pesquisar<input
+            name="texto"
+            type="search"
+            placeholder="Imóvel, local ou referência"
+        /></label>
+        <label
+          >Distrito<select name="zona">
+            <option value="">Todo o país</option>
+          </select></label
+        >
+        <label
+          >Concelho<select name="concelho">
+            <option value="">Todos os concelhos</option>
+          </select></label
+        >
+        <label
+          >Mínimo até (€)<input
+            name="limite"
+            type="number"
+            min="0"
+            placeholder="Sem limite"
+        /></label>
+        <button type="reset">Limpar</button>
+      </form>
+      <div class="barra">
+        <h2 id="contagem" class="leitor" aria-live="polite">Imóveis</h2>
+        <div class="vistas" aria-label="Vistas da tabela">
+          <button data-vista="leiloes">Leilões</button
+          ><button data-vista="mercado">Análise de mercado</button
+          ><button data-vista="territorio">Localização</button>
+        </div>
+
+        <div class="acoes">
+          <button id="ver-mapa" aria-controls="atlas" aria-expanded="false">
+            Mapa
+          </button>
+          <details id="colunas">
+            <summary>Colunas</summary>
+            <div id="escolhas"></div>
+          </details>
+        </div>
+      </div>
+      <aside id="atlas" hidden>
+        <div class="cab-mapa">
+          <h2 id="regiao">Portugal continental</h2>
+          <button id="continente">Ver continente</button>
+        </div>
+        <label
+          >Colorir zonas por<select id="metrica">
+            <option value="total">Número de imóveis</option>
+            <option value="preco">Menor valor mínimo</option>
+            <option value="reducao">Maior redução face à base</option>
+          </select></label
+        >
+        <div id="mapa" aria-label="Mapa de Portugal continental"></div>
+        <div id="legenda"></div>
+        <div id="zonas-destaque"></div>
+        <p id="leitura"></p>
+        <small>Limites CAOP · agregação por zona</small>
+      </aside>
+      <section class="resultados">
+        <div id="nota-mercado" hidden>
+          <span
+            >O desvio compara o maior valor entre mínimo e lance com a mediana
+            do INE. Valores positivos indicam preços abaixo da referência.</span
+          ><label
+            ><input type="checkbox" id="comparaveis" /> Só imóveis
+            comparáveis</label
+          >
+        </div>
+        <div
+          class="folha"
+          tabindex="0"
+          aria-label="Tabela de imóveis, deslocável horizontalmente"
+        >
+          <table aria-labelledby="contagem">
+            <thead>
+              <tr id="cabecalho"></tr>
+            </thead>
+            <tbody id="lista"></tbody>
+          </table>
+        </div>
+        <div class="paginacao">
+          <span id="pagina" role="status"></span>
+          <div>
+            <button id="anterior">Anterior</button>
+            <button id="seguinte">Seguinte</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

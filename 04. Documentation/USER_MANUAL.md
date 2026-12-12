@@ -1,5 +1,9 @@
 # Consultar o painel
 
-Escolha um distrito no mapa e depois um concelho. A legenda identifica a métrica ativa. A camada de ruas precisa de ligação à Internet. Use «Valor mínimo até» para limitar o preço anunciado. Na tabela, selecione o título para acompanhar um imóvel, abrir o anúncio oficial ou simular um lance. A data da última recolha aparece acima dos indicadores.
+Escolha um distrito no mapa e depois um concelho. A legenda identifica a métrica ativa. A camada de ruas precisa de ligação à Internet. Use «Valor mínimo até» para limitar o preço anunciado. Na tabela, clique no cabeçalho para ordenar e volte a clicar para inverter. O título expande o detalhe. Use a estrela para acompanhar e a ligação Anúncio para abrir a origem. Em Análise de mercado, use «Só imóveis comparáveis» para restringir a seleção a imóveis com cálculo disponível. A data da última recolha aparece acima dos indicadores.
 
-Os favoritos e a pesquisa guardada pertencem ao navegador em utilização. Copie o endereço da página para partilhar os filtros. Para atualizar o catálogo, execute novamente o comando de recolha indicado no README.
+Em «Colunas», escolha os campos de cada vista. Prima Esc para fechar o menu. Use «Repor colunas desta vista» para recuperar a seleção inicial. Os cabeçalhos aceitam Enter e Espaço. No telemóvel, deslize a tabela para ver as colunas da direita, incluindo as ações. A imagem abre a fotografia original quando está disponível.
+
+Um desvio positivo significa que o maior entre o mínimo e o lance está abaixo da referência estatística da zona. Confira o período, a área privativa e a tipologia na linha expandida. Uma venda parcial ou uma área desconhecida pode impedir a comparação. Verifique sempre as condições na ficha oficial.
+
+Os favoritos e a pesquisa guardada pertencem ao navegador em utilização. Copie o endereço da página para partilhar os filtros, a vista e a ordenação. Para atualizar o catálogo, execute novamente o comando de recolha indicado no README e recarregue a página.

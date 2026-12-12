@@ -5,7 +5,7 @@
   "estado": "Desenvolvimento local",
   "github": {
     "repositorio": "LegendaryLionMan/ia-leiloes",
-    "descricao": "Painel de leilões imobiliários em Portugal com mapa por concelho, pesquisa e simulador de lance.",
+    "descricao": "Painel de leilões imobiliários em Portugal com mapa por concelho, pesquisa e comparação com vendas residenciais por m².",
     "topicos": [
       "leiloes",
       "portugal",

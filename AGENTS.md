@@ -6,3 +6,5 @@ Verificar o percurso continente → distrito → concelho, a reposição do URL 
 Validar a paginação da fonte além das cinco primeiras páginas e testar o painel com dados de várias regiões.
 
 Manter as competências em .agents/skills e .github/skills byte a byte idênticas. Usar os seis diretórios de fases para as respetivas entregas.
+Nas alterações à tabela, verificar ordenação anterior à paginação, motivos de exclusão, fotos remotas e reposição da vista pelo URL. Conferir unidade, geografia e período do indicador do INE.
+Para comparar desempenho, usar a mesma recolha e separar o primeiro pedido dos seguintes. Verificar a revalidação após alterar dados, o carregamento do mapa a pedido e o acesso por teclado às últimas linhas.

@@ -13,3 +13,14 @@ Recolha até ao fim da paginação, tabela com 25 imóveis por página e indicad
 Corrigida a ligação ao anúncio oficial para abrir a ficha de cada referência.
 
 Estrutura em seis fases, manual ilustrado, manifesto de versão, sincronização do About, competências espelhadas e fluxo de publicação SemVer.
+
+## Tabela e análise dos anúncios
+Vistas de seguimento, mercado e localização com cabeçalhos ordenáveis, colunas configuráveis e fotografias externas. O detalhe, favoritos e ligação oficial passam para a linha. A comparação usa as vendas do INE por tipologia e explica os casos sem referência.
+
+## Verificação e desempenho · 12 de dezembro de 2026
+
+- Reutilização das ligações ao e-Leilões e validação de todas as páginas antes de gravar a listagem.
+- Respostas gzip e revalidação HTTP do catálogo. O mapa carrega a pedido.
+- Reutilização de linhas, ordenação e pesquisa na tabela. Uma ligação partilhada pode mostrar uma coluna que estava oculta.
+- Comparação de «T6 ou superior» com T4 ou mais. Exclusão de fichas antigas e verificação do distrito nos concelhos homónimos.
+- Medição local da API e da interface com `python tools/medir_painel.py`.
