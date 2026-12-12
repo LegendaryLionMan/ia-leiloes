@@ -23,6 +23,17 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
+      - name: Só o fluxo de publicação altera a versão
+        # Qualquer assistente, modelo ou pessoa: descreva a alteração no CHANGELOG; a versão
+        # é atualizada por .github/workflows/auto-release.yml depois da integração. Só os
+        # pedidos release/vX.Y.Z do próprio fluxo (github-actions[bot]) saltam este passo.
+        if: >-
+          github.event_name == 'pull_request' &&
+          !(github.event.pull_request.user.login == 'github-actions[bot]' &&
+            startsWith(github.head_ref, 'release/v'))
+        run: |
+          git fetch -q --depth=1 origin "$GITHUB_BASE_REF"
+          python tools/auto_release.py guard --base FETCH_HEAD
       - run: python -m pip install -e ".[dev]"
       - run: python -m playwright install --with-deps chromium
       - run: python tools/project.py doctor --offline

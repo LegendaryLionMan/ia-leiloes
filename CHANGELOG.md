@@ -1,5 +1,7 @@
 # Histórico
 
+As secções de versão são escritas pelo fluxo *Release on merge* depois de cada integração; a descrição da alteração vai no pedido de integração.
+
 ## 0.1.0 · 12 de dezembro de 2026
 
 Primeira versão do explorador imobiliário com recolha real, histórico local, mapa por concelho, pesquisa partilhável e acompanhamento na tabela.
