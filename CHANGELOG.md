@@ -1,6 +1,6 @@
 # Histórico
 
-## 0.1.0 · Desenvolvimento local
+## 0.1.0 · Em desenvolvimento
 
 Primeira versão do explorador imobiliário com recolha real, histórico local, mapa distrital, pesquisa partilhável, acompanhamento e simulador.
 
@@ -24,3 +24,7 @@ Vistas de seguimento, mercado e localização com cabeçalhos ordenáveis, colun
 - Reutilização de linhas, ordenação e pesquisa na tabela. Uma ligação partilhada pode mostrar uma coluna que estava oculta.
 - Comparação de «T6 ou superior» com T4 ou mais. Exclusão de fichas antigas e verificação do distrito nos concelhos homónimos.
 - Medição local da API e da interface com `python tools/medir_painel.py`.
+
+## Repositório · 12 de dezembro de 2026
+
+Criado o repositório [LegendaryLionMan/ia-leiloes](https://github.com/LegendaryLionMan/ia-leiloes) com o histórico do projeto. O README inclui instruções para clonar o código e consultar as verificações no GitHub Actions.

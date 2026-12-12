@@ -20,7 +20,7 @@ Validar destino e referência de cada anúncio, ampliar a recolha e verificar co
 
 ## Operação e colaboração
 
-Para retomar o trabalho, verificar o estado do Git, ler o histórico e escolher uma entrega com critérios observáveis. Na futura criação do repositório GitHub configurar proteção de main, verificações obrigatórias, análise de código e etiquetas por área. A decisão de arquivar ou apagar os repositórios anteriores cabe ao responsável após aceitação e salvaguarda do histórico.
+O repositório do projeto é [LegendaryLionMan/ia-leiloes](https://github.com/LegendaryLionMan/ia-leiloes), com o ramo principal `main`. O GitHub Actions executa testes e auditoria em cada envio de um ramo e em cada pedido de integração. Para retomar o trabalho, verificar o estado do Git, ler o histórico e escolher uma entrega com critérios observáveis. A decisão de arquivar ou apagar os repositórios anteriores cabe ao responsável após aceitação e salvaguarda do histórico.
 
 ## Cartografia local
 Leaflet 1.9.4 está incluído em site/leaflet com a licença original. Os limites distritais e municipais de nmota/caop_GeoJSON estão simplificados em site/territorio.json. Para os regenerar, usar Shapely 2 e executar tools/preparar_mapa.py com os dois ficheiros geográficos CAOP, primeiro distritos e depois concelhos. As métricas representam os lotes da amostra que cumprem os filtros de pesquisa. A precisão é administrativa.

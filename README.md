@@ -1,12 +1,21 @@
 # IA Leilões
 
+[Verificações no GitHub Actions](https://github.com/LegendaryLionMan/ia-leiloes/actions/workflows/verificar.yml) · [Comunicar um problema](https://github.com/LegendaryLionMan/ia-leiloes/issues/new/choose) · [Histórico de alterações](CHANGELOG.md)
+
 Painel em português europeu para descobrir imóveis em venda pública, comparar zonas e investigar o preço de cada anúncio. A tabela, o mapa e os indicadores respondem aos mesmos filtros. Cada ficha inclui a referência e a ligação ao anúncio oficial do e-Leilões.
 
 ![Painel do IA Leilões com a análise de mercado no distrito de Faro](qa_screenshots/painel-faro.png)
 
 ## 🚀 Arranque rápido
 
-Na pasta do projeto, com Python 3.11 ou superior:
+Para obter o código pela primeira vez, use uma conta com acesso ao repositório.
+
+```sh
+git clone https://github.com/LegendaryLionMan/ia-leiloes.git
+cd ia-leiloes
+```
+
+Na pasta do projeto, execute os seguintes comandos com Python 3.11 ou superior.
 
 ```sh
 python servidor.py recolher
