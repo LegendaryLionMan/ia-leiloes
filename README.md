@@ -13,7 +13,7 @@
 
 Painel em português europeu para descobrir imóveis em venda pública, comparar zonas e investigar o preço de cada anúncio. A tabela, o mapa e os indicadores respondem aos mesmos filtros. Cada ficha inclui a referência e a ligação ao anúncio oficial do e-Leilões.
 
-**Anúncios reais** — Descarregue o ZIP da [versão v0.1.0](https://github.com/LegendaryLionMan/ia-leiloes/releases/tag/v0.1.0) e siga o arranque rápido. A [demonstração](https://legendarylionman.github.io/ia-leiloes/) e o HTML disponível na mesma versão usam 36 anúncios fictícios para explorar a aplicação sem instalar Python.
+**Anúncios reais** — Descarregue o ZIP da [versão v0.1.1](https://github.com/LegendaryLionMan/ia-leiloes/releases/tag/v0.1.1) e siga o arranque rápido. A [demonstração](https://legendarylionman.github.io/ia-leiloes/) e o HTML disponível na mesma versão usam 36 anúncios fictícios para explorar a aplicação sem instalar Python.
 
 ![Análise de mercado em Faro na aplicação local](qa_screenshots/painel-faro.png)
 
