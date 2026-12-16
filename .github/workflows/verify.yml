@@ -38,6 +38,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tools/project.py doctor --offline
       - run: python tools/project.py verify
+      - run: python tools/security_gate.py --profile webapp --offline --fail-on high
       - run: python tools/qa_capture.py
   merge-ready:
     if: always()

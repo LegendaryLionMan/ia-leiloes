@@ -24,6 +24,7 @@ def test_raiz_e_fases():
         "CHANGELOG.md",
         "LICENSE",
         "SECURITY.md",
+        ".security-ignore.json",
         "GEMINI.md",
         "CLAUDE.md",
         "servidor.py",
