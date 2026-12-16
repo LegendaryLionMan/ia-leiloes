@@ -2,6 +2,11 @@
 
 As secções de versão são escritas pelo fluxo *Release on merge* depois de cada integração; a descrição da alteração vai no pedido de integração.
 
+## 0.1.2 · 16 de dezembro de 2026
+
+### Alterações
+- chore: add blocking release security gate & opt-in deps check (#8)
+
 ## 0.1.1 · 12 de dezembro de 2026
 
 ### Alterações
