@@ -9,12 +9,21 @@ permissions:
 jobs:
   verificar:
     uses: ./.github/workflows/verify.yml
-  publicar:
+  security-gate:
     needs: verificar
+    uses: ./.github/workflows/security-scan.yml
+    with:
+      profile: webapp
+      fail_on: high
+      upload_sbom: true
+  publicar:
+    needs: [verificar, security-gate]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -22,12 +31,27 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - uses: actions/download-artifact@v8
+        with:
+          name: security-report
+          path: release-security
+      - uses: actions/download-artifact@v8
+        with:
+          name: sbom
+          path: release-sbom
       - name: Validar versão, gerar ZIP e HTML e calcular somas
         run: python tools/release_package.py "$GITHUB_REF_NAME"
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/ia-leiloes-*"
       - name: Publicar no GitHub
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cp release-security/SECURITY-REPORT.md "dist/SECURITY-REPORT-$GITHUB_REF_NAME.md"
+          cp release-sbom/sbom.cdx.json "dist/sbom-$GITHUB_REF_NAME.cdx.json"
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "IA Leilões $GITHUB_REF_NAME" \
             --notes-file dist/notas.md --generate-notes \
-            "dist/ia-leiloes-$GITHUB_REF_NAME.zip" "dist/ia-leiloes-$GITHUB_REF_NAME.html" dist/SHA256SUMS.txt
+            "dist/ia-leiloes-$GITHUB_REF_NAME.zip" "dist/ia-leiloes-$GITHUB_REF_NAME.html" \
+            dist/SHA256SUMS.txt "dist/SECURITY-REPORT-$GITHUB_REF_NAME.md" "dist/sbom-$GITHUB_REF_NAME.cdx.json"

@@ -1,66 +1,34 @@
-"""Detetar segredos, chaves privadas e caminhos pessoais sem imprimir os valores."""
+"""tools/security_audit.py — Portable secret, private-key & hardcoded user-path scanner.
 
+Findings name the rule, the relative file and the line only: the matched text (a secret or
+a personal path) is never stored or printed, so CI logs and chat transcripts stay clean.
+"""
 from __future__ import annotations
 
 import argparse
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 SKIP_DIRS = {
-    ".git",
-    "__pycache__",
-    ".pytest_cache",
-    ".venv",
-    "venv",
-    "dist",
-    "build",
-    "qa_screenshots",
-    "node_modules",
-    ".meta",
-    ".tmp",
+    ".git", "__pycache__", ".pytest_cache", ".venv", "venv",
+    "dist", "build", "qa_screenshots", "node_modules", ".meta", ".tmp",
 }
 SKIP_EXTENSIONS = {
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".webp",
-    ".gif",
-    ".ico",
-    ".bmp",
-    ".mp3",
-    ".wav",
-    ".flac",
-    ".mp4",
-    ".mov",
-    ".webm",
-    ".db",
-    ".db-wal",
-    ".db-shm",
-    ".pyc",
-    ".woff",
-    ".woff2",
+    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".bmp",
+    ".mp3", ".wav", ".flac", ".mp4", ".mov", ".webm",
+    ".db", ".db-wal", ".db-shm", ".pyc", ".woff", ".woff2",
 }
 
 ALLOWED_PLACEHOLDER_USERS = {
-    "<user>",
-    "<username>",
-    "user",
-    "username",
-    "yourname",
-    "your-user",
-    "alice",
-    "bob",
-    "runner",
-    "vscode",
-    "codespace",
-    "developer",
-    "...",
+    "<user>", "<username>", "user", "username", "yourname", "your-user",
+    "alice", "bob", "runner", "vscode", "codespace", "developer", "...",
 }
 
-SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+CONTENT_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "api_key_or_token",
         re.compile(
@@ -81,45 +49,30 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
 ]
 
-USER_PATH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+PATH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    # One or two backslashes (escaped in JSON / Python strings) or a forward slash after the drive.
     (
         "hardcoded_windows_user_path",
-        re.compile(r"[A-Za-z]:\\Users\\([^\\\s\"'`<>)\]]+)", re.IGNORECASE),
+        re.compile(r"[A-Za-z]:(?:\\{1,2}|/)Users(?:\\{1,2}|/)([^\\/\s\"'`<>)\]]+)", re.IGNORECASE),
     ),
-    (
-        "hardcoded_macos_user_path",
-        re.compile(r"(?<![A-Za-z0-9_])/Users/([^/\s\"'`<>)\]]+)"),
-    ),
-    (
-        "hardcoded_linux_user_path",
-        re.compile(r"(?<![A-Za-z0-9_])/home/([^/\s\"'`<>)\]]+)"),
-    ),
+    ("hardcoded_macos_user_path", re.compile(r"(?<![A-Za-z0-9_:])/Users/([^/\s\"'`<>)\]]+)")),
+    ("hardcoded_linux_user_path", re.compile(r"(?<![A-Za-z0-9_])/home/([^/\s\"'`<>)\]]+)")),
 ]
 
 
 def _candidate_files(root: Path) -> list[Path]:
-    """Usar o índice de Git ou percorrer pastas numa cópia sem histórico."""
+    """Use ``git ls-files`` when inside a git repo, plus fallback walk for pre-init repos."""
     git_dir = root / ".git"
     if git_dir.exists():
         try:
             proc = subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    str(root),
-                    "ls-files",
-                    "-z",
-                    "--cached",
-                    "--others",
-                    "--exclude-standard",
-                ],
+                ["git", "-C", str(root), "ls-files", "--cached", "--others", "--exclude-standard"],
                 capture_output=True,
                 text=True,
-                encoding="utf-8",
                 timeout=15,
                 check=True,
             )
-            files = [root / line for line in proc.stdout.split("\0") if line.strip()]
+            files = [root / line for line in proc.stdout.splitlines() if line.strip()]
             if files:
                 return files
         except Exception:
@@ -128,7 +81,7 @@ def _candidate_files(root: Path) -> list[Path]:
 
 
 def scan_repo(root: Path = REPO_ROOT) -> list[dict[str, object]]:
-    """Devolver apenas o ficheiro, a linha e a regra que originou a ocorrência."""
+    """Return findings for secrets, private keys, or hardcoded personal user paths."""
     root = Path(root).resolve()
     findings: list[dict[str, object]] = []
     self_path = Path(__file__).resolve()
@@ -152,47 +105,50 @@ def scan_repo(root: Path = REPO_ROOT) -> list[dict[str, object]]:
             continue
 
         for lineno, line in enumerate(text.splitlines(), start=1):
-            if any(pat.search(line) for _, pat in SECRET_PATTERNS):
-                findings.append(
-                    {
-                        "file": rel.as_posix(),
-                        "line": lineno,
-                        "rule": "Possível credencial ou chave",
-                    }
-                )
-            for rule, pat in USER_PATH_PATTERNS:
+            for rule, pat in CONTENT_PATTERNS:
+                if pat.search(line):
+                    findings.append({"file": rel.as_posix(), "line": lineno, "rule": rule})
+            for rule, pat in PATH_PATTERNS:
                 for match in pat.finditer(line):
                     user_seg = match.group(1).strip().strip(".,;:")
-                    if (
-                        user_seg.lower() in ALLOWED_PLACEHOLDER_USERS
-                        or user_seg.startswith("<")
-                    ):
+                    if user_seg.lower() in ALLOWED_PLACEHOLDER_USERS or user_seg.startswith("<"):
                         continue
-                    findings.append(
-                        {
-                            "file": rel.as_posix(),
-                            "line": lineno,
-                            "rule": rule,
-                        }
-                    )
+                    findings.append({"file": rel.as_posix(), "line": lineno, "rule": rule})
+                    break  # one finding per rule and line is enough to locate it
     return findings
 
 
+# Printed instead of the rule id: fixed text only, nothing derived from what was scanned.
+RULE_LABELS = {
+    "api_key_or_token": "api_key_or_token (API key or access token)",
+    "private_key_block": "private_key_block (PEM private key)",
+    "credentialed_db_uri": "credentialed_db_uri (database URL with a password)",
+    "hardcoded_windows_user_path": "hardcoded_windows_user_path",
+    "hardcoded_macos_user_path": "hardcoded_macos_user_path",
+    "hardcoded_linux_user_path": "hardcoded_linux_user_path",
+}
+
+
+def format_finding(finding: dict[str, object]) -> str:
+    """One report line: fixed rule label, relative path and line number (never the matched text)."""
+    label = RULE_LABELS.get(str(finding["rule"]), "finding")
+    return f"  [{label}] {finding['file']}:{int(finding['line'])}"
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Secret, private-key & hardcoded-path scanner")
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
 
     findings = scan_repo(args.root)
     if findings:
-        print(f"Auditoria reprovada · {len(findings)} ocorrências")
+        print(f"SECURITY AUDIT FAILED ({len(findings)} finding(s)):")
         for f in findings:
-            print(f"  [{f['rule']}] {f['file']}:{f['line']}")
+            print(format_finding(f))
+        print("The matched text is not shown: open each file at that line to review it.")
         return 1
 
-    print(
-        "Auditoria aprovada · Sem segredos, chaves privadas ou caminhos pessoais detetados."
-    )
+    print("SECURITY AUDIT PASSED: 0 secrets, private keys, or hardcoded user paths found.")
     return 0
 
 

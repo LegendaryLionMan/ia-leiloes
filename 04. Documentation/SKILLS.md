@@ -9,5 +9,6 @@
 | [webapp-qa-validation](../.agents/skills/webapp-qa-validation/SKILL.md) | Testar e distribuir a aplicação web. |
 | [boilerplate-upgrade](../.agents/skills/boilerplate-upgrade/SKILL.md) | Comparar atualizações dos dois modelos. |
 | [boilerplate-contribute](../.agents/skills/boilerplate-contribute/SKILL.md) | Identificar melhorias que podem ser partilhadas com os modelos. |
+| [security-and-deps](../.agents/skills/security-and-deps/SKILL.md) | Portal de segurança bloqueante, verificação `.gitignore`/credenciais, SBOM e dependências opcionais. |
 
 O teste de estrutura compara todos os ficheiros com a cópia para Copilot em `.github/skills/`.
