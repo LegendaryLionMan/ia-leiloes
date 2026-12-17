@@ -25,9 +25,10 @@ def saida(*args):
 
 def modelos(estado, offline, plano):
     for fonte in estado["boilerplate"]:
-        nome = fonte["repositorio"]
-        atual = fonte["versao"]
-        print(f"{nome} · {atual} · {fonte['revisao'][:8]}")
+        nome = fonte.get("repo") or fonte["repositorio"]
+        atual = fonte.get("version") or fonte["versao"]
+        revisao = fonte.get("revision") or fonte.get("revisao", "")
+        print(f"{nome} · {atual} · {revisao[:8]}")
         if not offline:
             recente = saida(
                 "gh",
@@ -40,16 +41,16 @@ def modelos(estado, offline, plano):
                 "--jq",
                 ".tagName",
             )
-            if recente != atual:
+            if recente.lstrip("v") != atual.lstrip("v"):
                 print(
                     f"Versão publicada {recente} · https://github.com/{nome}/compare/{atual}...{recente}"
                 )
-            if plano:
+            if plano and revisao:
                 print(
                     saida(
                         "gh",
                         "api",
-                        f"repos/{nome}/compare/{fonte['revisao']}...main",
+                        f"repos/{nome}/compare/{revisao}...main",
                         "--jq",
                         ".files[].filename",
                     )
@@ -159,9 +160,7 @@ def main():
         if op.acao == "verify":
             executar(py, "servidor.py", "build")
         testes = ["tests/test_project_hygiene.py"] if op.acao == "check" else ["tests"]
-        temporarios = RAIZ / ".tmp"
-        temporarios.mkdir(exist_ok=True)
-        with TemporaryDirectory(dir=temporarios, prefix="testes-") as pasta:
+        with TemporaryDirectory(prefix="ia-leiloes-testes-") as pasta:
             executar(py, "-m", "pytest", *testes, "-q", f"--basetemp={pasta}/pytest")
 
 

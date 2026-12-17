@@ -6,8 +6,18 @@
   "stage": "02",
   "focus": "Conferir anúncios e manter a distribuição local e a demonstração pública.",
   "boilerplate": [
-    {"repositorio": "LegendaryLionMan/legendarylionman-webapp-boilerplate", "versao": "1.1.6", "revisao": "c086383aa8dd40c19bb1345fac9a1a267e5fe491", "synced_at": "2026-12-16"},
-    {"repositorio": "LegendaryLionMan/legendarylionman-m5stack-stopwatch-boilerplate", "versao": "v1.7.0", "revisao": "c88085dc4e0e003b8ae36bf48fce81f1c1fc245d"}
+    {
+      "repo": "LegendaryLionMan/legendarylionman-webapp-boilerplate",
+      "version": "1.1.10",
+      "revision": "d8e022dd9ae253bbbd59a14320c334980aca343f",
+      "synced_at": "2026-12-17",
+      "verified": true
+    },
+    {
+      "repositorio": "LegendaryLionMan/legendarylionman-m5stack-stopwatch-boilerplate",
+      "versao": "v1.7.0",
+      "revisao": "c88085dc4e0e003b8ae36bf48fce81f1c1fc245d"
+    }
   ],
   "versao": "0.1.2",
   "fase": "02. Implementation",
@@ -33,5 +43,6 @@
       "responsive-design",
       "zero-build"
     ]
-  }
+  },
+  "template_revision": "d8e022dd9ae253bbbd59a14320c334980aca343f"
 }

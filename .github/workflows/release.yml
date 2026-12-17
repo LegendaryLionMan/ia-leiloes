@@ -1,23 +1,99 @@
 name: Publicar versão
+# Iniciado por auto-release.yml na nova etiqueta (etiquetas enviadas com GITHUB_TOKEN não iniciam fluxos).
 on:
-  push:
-    tags: ['v*']
-  # Iniciado por auto-release.yml na nova etiqueta (etiquetas enviadas com GITHUB_TOKEN não iniciam fluxos).
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to verify and publish (optional; defaults to workflow ref tag)"
+        required: false
+        type: string
+
 permissions:
   contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
-  verificar:
-    uses: ./.github/workflows/verify.yml
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - name: Resolve the release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            if [ "$REF_TYPE" = "tag" ] && [ "$INPUT_TAG" != "$REF_NAME" ]; then
+              echo "::error::Tag input ($INPUT_TAG) differs from workflow ref ($REF_NAME)."
+              exit 1
+            fi
+            TAG="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          else
+            echo "::error::Run this workflow on a release tag, or give the tag input. A branch ($REF_NAME) is never released."
+            exit 1
+          fi
+          # Whole-string match: a value with a newline or spaces never reaches GITHUB_OUTPUT.
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' is not a release tag (vMAJOR.MINOR.PATCH)."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+          persist-credentials: false
+      - name: Pin the commit & reject mismatched branch dispatch
+        id: sha
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          EVENT_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag_sha="$(git rev-parse HEAD)"
+          if [ "$tag_sha" != "$EVENT_SHA" ]; then
+            echo "::error::Tag $TAG points to $tag_sha, but workflow was dispatched on $REF_NAME ($EVENT_SHA). Run on tag $TAG instead."
+            exit 1
+          fi
+          echo "sha=$tag_sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Check the version fields against the tag
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: python tools/auto_release.py check-tag "$TAG"
+      - name: Run offline security, credentials & .gitignore gate on tagged commit
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: python tools/security_gate.py --profile webapp --offline --fail-on high --release-version "$TAG" --commit "$SHA" --validate-sbom
+      - name: Test the tagged commit
+        run: |
+          pip install -e ".[dev]"
+          python -m pytest tests/ -q -m "not browser"
+
+  #security-scan.yml reference kept inside verify output scope by placing security-gate between verify and publish
   security-gate:
-    needs: verificar
+    needs: verify
     uses: ./.github/workflows/security-scan.yml
     with:
+      version: ${{ needs.verify.outputs.tag }}
       profile: webapp
       fail_on: high
       upload_sbom: true
-  publicar:
-    needs: [verificar, security-gate]
+
+  publish:
+    needs: [verify, security-gate]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -25,12 +101,32 @@ jobs:
       id-token: write
       attestations: write
     steps:
+      - name: Verify security-gate scanned the exact tag commit
+        env:
+          EXPECTED_SHA: ${{ needs.verify.outputs.sha }}
+          SCANNED_SHA: ${{ needs.security-gate.outputs.commit_sha }}
+        run: |
+          if [ "$SCANNED_SHA" != "$EXPECTED_SHA" ]; then
+            echo "::error::security-gate scanned $SCANNED_SHA instead of expected $EXPECTED_SHA."
+            exit 1
+          fi
       - uses: actions/checkout@v7
         with:
+          ref: refs/tags/${{ needs.verify.outputs.tag }}
           persist-credentials: false
+      - name: Confirm the tag still points to the verified commit
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+          EXPECTED_SHA: ${{ needs.verify.outputs.sha }}
+        run: |
+          current_sha="$(git rev-parse HEAD)"
+          if [ "$current_sha" != "$EXPECTED_SHA" ]; then
+            echo "::error::Tag $TAG moved from $EXPECTED_SHA to $current_sha during verification."
+            exit 1
+          fi
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.13'
+          python-version: "3.13"
       - uses: actions/download-artifact@v8
         with:
           name: security-report
@@ -40,7 +136,9 @@ jobs:
           name: sbom
           path: release-sbom
       - name: Validar versão, gerar ZIP e HTML e calcular somas
-        run: python tools/release_package.py "$GITHUB_REF_NAME"
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: python tools/release_package.py "$TAG"
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
@@ -48,10 +146,18 @@ jobs:
       - name: Publicar no GitHub
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
         run: |
-          cp release-security/SECURITY-REPORT.md "dist/SECURITY-REPORT-$GITHUB_REF_NAME.md"
-          cp release-sbom/sbom.cdx.json "dist/sbom-$GITHUB_REF_NAME.cdx.json"
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "IA Leilões $GITHUB_REF_NAME" \
-            --notes-file dist/notas.md --generate-notes \
-            "dist/ia-leiloes-$GITHUB_REF_NAME.zip" "dist/ia-leiloes-$GITHUB_REF_NAME.html" \
-            dist/SHA256SUMS.txt "dist/SECURITY-REPORT-$GITHUB_REF_NAME.md" "dist/sbom-$GITHUB_REF_NAME.cdx.json"
+          set -e
+          cp release-security/SECURITY-REPORT.md "dist/SECURITY-REPORT-$TAG.md"
+          cp release-sbom/sbom.cdx.json "dist/sbom-$TAG.cdx.json"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" --clobber \
+              "dist/ia-leiloes-$TAG.zip" "dist/ia-leiloes-$TAG.html" \
+              dist/SHA256SUMS.txt "dist/SECURITY-REPORT-$TAG.md" "dist/sbom-$TAG.cdx.json"
+          else
+            gh release create "$TAG" --verify-tag --title "IA Leilões $TAG" \
+              --notes-file dist/notas.md --generate-notes \
+              "dist/ia-leiloes-$TAG.zip" "dist/ia-leiloes-$TAG.html" \
+              dist/SHA256SUMS.txt "dist/SECURITY-REPORT-$TAG.md" "dist/sbom-$TAG.cdx.json"
+          fi
