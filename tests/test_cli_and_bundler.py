@@ -21,6 +21,7 @@ def test_comandos_e_exportacao_segura(tmp_path, monkeypatch):
     assert "LO000" not in destino.read_text(encoding="utf8")
 
 
+@pytest.mark.browser
 @pytest.mark.parametrize("largura", [360, 768, 1440])
 def test_html_autonomo(tmp_path, largura):
     url = bundler.construir(tmp_path / "painel.html").as_uri()

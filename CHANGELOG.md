@@ -3,6 +3,7 @@
 As secções de versão são escritas pelo fluxo *Release on merge* depois de cada integração; a descrição da alteração vai no pedido de integração.
 
 ## [Unreleased]
+- Marcar `test_html_autonomo` com `@pytest.mark.browser` para o filtro `-m "not browser"` em `release.yml`.
 - Upgrade to WebApp boilerplate `v1.1.10`: add `WRITING-GUIDE.md`, `VISUAL-GUIDE.md`, `GLOSSARY.md`, `tools/check_documentation.py` (blocking CI check + advisory review), updated `auto_release.py` / `security_gate.py` / `deps_check.py`, and tag-SHA pinned `release.yml`.
 
 ## 0.1.3 · 17 de dezembro de 2026
