@@ -5,6 +5,11 @@ As secções de versão são escritas pelo fluxo *Release on merge* depois de ca
 ## [Unreleased]
 - Upgrade to WebApp boilerplate `v1.1.10`: add `WRITING-GUIDE.md`, `VISUAL-GUIDE.md`, `GLOSSARY.md`, `tools/check_documentation.py` (blocking CI check + advisory review), updated `auto_release.py` / `security_gate.py` / `deps_check.py`, and tag-SHA pinned `release.yml`.
 
+## 0.1.3 · 17 de dezembro de 2026
+
+### Alterações
+- chore(boilerplate): upgrade to WebApp boilerplate v1.1.10 (#10)
+
 ## 0.1.2 · 16 de dezembro de 2026
 
 ### Alterações
