@@ -21,6 +21,7 @@ Issues = "https://github.com/LegendaryLionMan/ia-leiloes/issues"
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = ["browser: Testes Playwright de interface multi-viewport"]
 
 [build-system]
 requires = ["setuptools>=77"]

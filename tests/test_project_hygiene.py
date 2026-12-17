@@ -52,9 +52,19 @@ def test_raiz_e_fases():
             "DEVELOPMENT",
             "HARNESS-RULES",
             "BOILERPLATE-UPGRADES",
+            "WRITING-GUIDE",
+            "VISUAL-GUIDE",
+            "GLOSSARY",
         ],
         "05. Go-Live": ["RELEASE"],
     }
+    for rel in (
+        "tools/check_documentation.py",
+        "tools/security_gate.py",
+        "tools/deps_check.py",
+        "tests/test_documentation.py",
+    ):
+        assert (RAIZ / rel).is_file(), rel
     ignorados = {
         ".git",
         ".pytest_cache",

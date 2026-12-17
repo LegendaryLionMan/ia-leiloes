@@ -7,6 +7,8 @@ from playwright.sync_api import expect, sync_playwright
 
 from ia_leiloes.servidor import RAIZ, Pedido
 
+pytestmark = pytest.mark.browser
+
 
 @pytest.mark.parametrize("largura", [360, 768, 1440])
 def test_explorar(largura):
