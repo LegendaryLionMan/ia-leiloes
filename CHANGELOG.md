@@ -3,6 +3,7 @@
 As secções de versão são escritas pelo fluxo *Release on merge* depois de cada integração; a descrição da alteração vai no pedido de integração.
 
 ## [Unreleased]
+- Planear a migração do programa local para Rust, com leitura das bases SQLite existentes e verificação do painel e da exportação sem rede.
 - Marcar `test_html_autonomo` com `@pytest.mark.browser` para o filtro `-m "not browser"` em `release.yml`.
 - Upgrade to WebApp boilerplate `v1.1.10`: add `WRITING-GUIDE.md`, `VISUAL-GUIDE.md`, `GLOSSARY.md`, `tools/check_documentation.py` (blocking CI check + advisory review), updated `auto_release.py` / `security_gate.py` / `deps_check.py`, and tag-SHA pinned `release.yml`.
 

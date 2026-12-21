@@ -3,8 +3,8 @@
   "name": "IA Leilões",
   "slug": "ia-leiloes",
   "kind": "project",
-  "stage": "02",
-  "focus": "Conferir anúncios e manter a distribuição local e a demonstração pública.",
+  "stage": "01",
+  "focus": "Planear a migração para Rust e validar primeiro a leitura do catálogo com o painel atual.",
   "boilerplate": [
     {
       "repo": "LegendaryLionMan/legendarylionman-webapp-boilerplate",
@@ -20,7 +20,7 @@
     }
   ],
   "versao": "0.1.4",
-  "fase": "02. Implementation",
+  "fase": "01. Planning",
   "estado": "Em desenvolvimento no GitHub",
   "github": {
     "repositorio": "LegendaryLionMan/ia-leiloes",

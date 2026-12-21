@@ -90,7 +90,7 @@ O servidor comprime as respostas e reutiliza o catálogo preparado até haver al
 | Pasta | Conteúdo |
 |---|---|
 | [00. Requirements](00.%20Requirements/REQUIREMENTS.md) | Requisitos e critérios de aceitação |
-| [01. Planning](01.%20Planning/PLAN.md) | Prioridades e evolução prevista |
+| [01. Planning](01.%20Planning/PLAN.md) | Migração para Rust, critérios de aceitação e evolução prevista |
 | [02. Implementation](02.%20Implementation/README.md) | Arquitetura, persistência e cartografia |
 | [03. Testing](03.%20Testing/TESTING.md) | Procedimento de verificação |
 | [04. Documentation](04.%20Documentation/USER_MANUAL.md) | Manual de utilização |
