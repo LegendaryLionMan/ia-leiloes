@@ -1,17 +1,13 @@
-import threading
-from functools import partial
-from http.server import ThreadingHTTPServer
-
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
-from ia_leiloes.servidor import RAIZ, Pedido
+from ia_leiloes.servidor import RAIZ, guardar
 
 pytestmark = pytest.mark.browser
 
 
 @pytest.mark.parametrize("largura", [360, 768, 1440])
-def test_explorar(largura):
+def test_explorar(largura, programa, base, iniciar_painel):
     lotes = [
         {
             "referencia": f"LO{j:03}",
@@ -21,18 +17,14 @@ def test_explorar(largura):
             "valorMinimo": 100000 + j * 250,
             "valorBase": 150000,
             "dataFim": "2027-01-01",
-            "mercado": {"motivo": "Sem área"},
         }
         for j in range(28)
     ]
-    lotes[-1]["mercado"] = {"desvio": 25, "preco": 110000, "taxa": 3200}
+    lotes[-1].update(subtipo="Apartamento", area=80, tipologia="T2", sinais={})
     lotes[-1]["capa"] = "files/imóveis/foto do lote.jpg"
     lotes[0]["valorMinimo"] = None
-    servidor = ThreadingHTTPServer(
-        ("127.0.0.1", 0), partial(Pedido, directory=RAIZ / "site")
-    )
-    threading.Thread(target=servidor.serve_forever, daemon=True).start()
-    try:
+    guardar(lotes, base)
+    with iniciar_painel() as url:
         with sync_playwright() as motor:
             navegador = motor.chromium.launch()
             pagina = navegador.new_page(viewport={"width": largura, "height": 900})
@@ -47,24 +39,21 @@ def test_explorar(largura):
                     body='<svg xmlns="http://www.w3.org/2000/svg" width="64" height="50"/>',
                 ),
             )
-            pagina.route(
-                "**/api/catalogo",
-                lambda rota: rota.fulfill(json={"atualizado": None, "lotes": lotes}),
-            )
-            pagina.goto(
-                f"http://127.0.0.1:{servidor.server_port}/?zona=Faro&concelho=Tavira"
-            )
+            pagina.goto(f"{url}/?zona=Faro&concelho=Tavira")
             linhas = pagina.locator(".titulo")
             linhas.first.wait_for()
             assert linhas.count() == 25
+            assert f"{url}/api/catalogo" in pedidos
+            assert f"{url}/api/zonas" in pedidos
             assert not any(
                 u.endswith(("territorio.json", "leaflet.js")) for u in pedidos
             )
             assert pagina.evaluate("document.documentElement.scrollWidth <= innerWidth")
             pasta = RAIZ / ".tmp" / "qa"
             pasta.mkdir(parents=True, exist_ok=True)
-            pagina.screenshot(path=pasta / f"explorar-{largura}.png")
-            linhas.last.click()
+            sufixo = "-rust" if programa == "rust" else ""
+            pagina.screenshot(path=pasta / f"explorar-{largura}{sufixo}.png")
+            linhas.last.press("Enter")
             expect(pagina.locator(".detalhes")).to_contain_text("LO024")
             linhas.last.click()
             ordem = pagina.get_by_role(
@@ -124,8 +113,10 @@ def test_explorar(largura):
             pagina.get_by_role("button", name="Mapa", exact=True).click()
             expect(pagina.locator("#mapa path")).to_have_count(16)
             assert sum(u.endswith("territorio.json") for u in pedidos) == 1
+            assert sum(u.endswith("leaflet.js") for u in pedidos) == 1
             pagina.get_by_role("button", name="Ver continente").click()
             expect(pagina.locator("#mapa path")).to_have_count(18)
+            assert pagina.locator("[name=zona] option").count() == 19
             pagina.locator("[name=zona]").select_option("Lisboa")
             assert linhas.count() == 0
             expect(pagina.locator("#legenda")).to_contain_text("Sem valores")
@@ -135,7 +126,7 @@ def test_explorar(largura):
             assert linhas.count() == 1
             assert pagina.evaluate("document.documentElement.scrollWidth <= innerWidth")
             pagina.goto(
-                f"http://127.0.0.1:{servidor.server_port}/?vista=leiloes&ordem=base&sentido=desc"
+                f"{url}/?vista=leiloes&ordem=base&sentido=desc"
             )
             expect(
                 pagina.locator('th[aria-sort="descending"] button')
@@ -148,6 +139,3 @@ def test_explorar(largura):
             assert not pagina.locator('[data-ordem="base"]').count()
             assert not erros
             navegador.close()
-    finally:
-        servidor.shutdown()
-        servidor.server_close()

@@ -8,3 +8,7 @@ Documentação e verificação de qualidade incluídas em `04. Documentation/`:
 - `tools/check_documentation.py` + `tests/test_documentation.py` — verificação bloqueante de ligações, âncoras, equivalentes de texto para imagens/`<svg>`/Mermaid e ausência de CDNs externos; `--advisory` para sugestões de legibilidade.
 
 Mantenha `.agents/skills/` e `.github/skills/` idênticas byte a byte e a raiz do repositório limpa (sem ficheiros temporários, registos ou duplicados).
+
+## Código Rust
+
+`src/rust/` contém o manifesto Cargo, o ficheiro Cargo.lock e o código nativo. A pasta gerada `src/rust/target/` fica fora do controlo de versões.

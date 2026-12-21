@@ -1,0 +1,79 @@
+name: Executável para Windows
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: Revisão a compilar
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable build --manifest-path src/rust/Cargo.toml --release --locked
+      - name: Validar executável autónomo fora do projeto
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $expected = (Get-Content project-status.json -Raw | ConvertFrom-Json).versao
+          $folder = Join-Path $env:RUNNER_TEMP 'IA Leilões execução'
+          New-Item -ItemType Directory -Path $folder | Out-Null
+          Copy-Item src/rust/target/release/ia-leiloes.exe -Destination $folder
+          $bin = Join-Path $folder 'ia-leiloes.exe'
+          $env:IA_LEILOES_DB = Join-Path $folder 'dados/catalogo.db'
+          New-Item -ItemType Directory (Split-Path $env:IA_LEILOES_DB) | Out-Null
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          Set-Location $folder
+          if ((& $bin --version).Trim().Split()[-1] -ne $expected) {
+            throw 'Versão do executável incompatível com o manifesto.'
+          }
+          & $bin status
+          & $bin doctor
+          & $bin build --out demonstracao.html
+          $html = Get-Content demonstracao.html -Raw -Encoding utf8
+          $match = [regex]::Match($html, '(?s)id="pacote">(.*?)</script>')
+          $demo = ($match.Groups[1].Value | ConvertFrom-Json -Depth 100).dados
+          if (!$demo.demonstracao -or $demo.lotes.Count -ne 36) {
+            throw 'A demonstração tem conteúdo inesperado.'
+          }
+          $server = Start-Process -FilePath $bin -ArgumentList 'servir', '--porta', '8765' -PassThru -WindowStyle Hidden
+          try {
+            $url = 'http://127.0.0.1:8765'
+            $http = $null
+            for ($n = 0; $n -lt 30; $n++) {
+              if ($server.HasExited) { throw 'O servidor terminou inesperadamente.' }
+              try {
+                $http = Invoke-WebRequest "$url/api/catalogo" -TimeoutSec 3
+                break
+              } catch { Start-Sleep -Seconds 1 }
+            }
+            if ($null -eq $http -or $http.StatusCode -ne 200) { throw 'Servidor indisponível.' }
+            if (($http.Content | ConvertFrom-Json).lotes.Count -ne 0) { throw 'Catálogo inesperado.' }
+            $zones = Invoke-RestMethod "$url/api/zonas"
+            if ($zones.PSObject.Properties.Name.Count -ne 18) { throw 'Distritos em falta.' }
+            if ((Invoke-WebRequest "$url/").StatusCode -ne 200) { throw 'Página indisponível.' }
+            $listeners = @(Get-NetTCPConnection -OwningProcess $server.Id -State Listen)
+            if ($listeners.Count -ne 1 -or $listeners[0].LocalAddress -ne '127.0.0.1') { throw 'Servidor fora do limite local.' }
+            $etag = $http.Headers['ETag']
+            if (!$etag) { throw 'ETag em falta.' }
+            $cached = Invoke-WebRequest "$url/api/catalogo" -Headers @{'If-None-Match' = @($etag)[0]} -SkipHttpErrorCheck
+            if ($cached.StatusCode -ne 304) { throw 'Revalidação HTTP incorreta.' }
+          } finally {
+            if (!$server.HasExited) { Stop-Process -Id $server.Id }
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ia-leiloes-windows
+          path: src/rust/target/release/ia-leiloes.exe
+          if-no-files-found: error
+          retention-days: 7

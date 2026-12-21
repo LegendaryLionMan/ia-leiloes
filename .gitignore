@@ -1,3 +1,6 @@
+# Rust
+/src/rust/target/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -46,6 +49,7 @@ token.json
 *.bak
 *.tmp
 *.db
+*.db.lock
 *.db-shm
 *.db-wal
 *.sqlite

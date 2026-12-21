@@ -91,4 +91,8 @@ A tabela de acompanhamento com ordenação nos cabeçalhos, fotografias remotas,
 
 ## Distribuição
 
-DIST-01 separa a demonstração pública de uma recolha pessoal. DIST-02 distribui a aplicação em ZIP e a demonstração em HTML. Rever esta divisão se a plataforma passar a ter um serviço alojado de atualização de anúncios. Consulte a [revisão](PROJECT-REVIEW.md) e as [ideias](IDEAS.md).
+DIST-01 separa a demonstração pública de uma recolha pessoal. DIST-02 distribui a aplicação em ZIP e em executável para Windows x64 e a demonstração em HTML. Rever esta divisão se a plataforma passar a ter um serviço alojado de atualização de anúncios. Consulte a [revisão](PROJECT-REVIEW.md) e as [ideias](IDEAS.md).
+
+## Estado da migração
+
+A recolha, a consulta e a exportação em Rust estão implementadas. A versão Python continua disponível para comparação e recuperação. A decisão de retirar esta alternativa depende dos resultados de desempenho, da recuperação e da validação do pacote publicado.

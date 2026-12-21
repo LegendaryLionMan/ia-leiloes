@@ -37,3 +37,7 @@ Use `python tools/project.py sync-github` quando alterar a descrição, os tópi
 - [ ] `python tools/security_audit.py`
 - [ ] `python tools/security_gate.py --profile webapp --offline --fail-on high`
 - [ ] `python tools/deps_check.py --profile webapp --offline --markdown`
+
+## Distribuição nativa
+
+Confirmar a versão do Cargo e o ficheiro de bloqueio. Executar o programa Windows x64 fora do projeto sem Python no PATH. Verificar os resumos SHA-256 do executável, do ZIP e do HTML. A demonstração publicada no Pages e no HTML deve conter apenas os 36 anúncios fictícios.

@@ -16,3 +16,7 @@ Esta política e [AGENTS.md](../AGENTS.md) concentram as regras do projeto. A ra
 | .tmp/ e dist/ | Base pessoal, ensaios e distribuições geradas, excluídos do Git |
 
 Guarde decisões em PLAN.md e problemas em BUG_REPORT.md. Atualize o documento existente. Mantenha os apontadores dos assistentes breves, sem instruções concorrentes. Não guarde segredos, caminhos pessoais, cópias do projeto, planos duplicados, relatórios avulsos ou capturas temporárias na raiz.
+
+## Código Rust
+
+`src/rust/` contém o manifesto Cargo, o ficheiro Cargo.lock e o código nativo. A pasta gerada `src/rust/target/` fica fora do controlo de versões.
