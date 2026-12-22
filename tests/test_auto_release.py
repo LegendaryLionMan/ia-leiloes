@@ -257,7 +257,7 @@ def test_release_workflow_runs_only_on_a_verified_tag():
     verify, publish = text.split("\n  verify:\n", 1)[1].split("\n  publish:\n", 1)
     assert "contents: write" not in verify and "contents: write" in publish
     assert "security-scan.yml" in verify
-    assert "needs: [verify, security-gate]" in publish
+    assert "needs: [verify, security-gate, rust-windows]" in publish
     assert "ref: refs/tags/${{ steps.tag.outputs.tag }}" in verify
     assert "github.ref }}" not in text  # never falls back to a branch
     assert 'tools/auto_release.py check-tag "$TAG"' in verify

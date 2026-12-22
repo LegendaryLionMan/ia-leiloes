@@ -9,3 +9,7 @@ Em «Colunas», escolha os campos de cada vista. Prima Esc para fechar o menu. U
 Um desvio positivo significa que o maior entre o mínimo e o lance está abaixo da referência estatística da zona. Confira o período, a área privativa e a tipologia na linha expandida. Uma venda parcial ou uma área desconhecida pode impedir a comparação. Verifique sempre as condições na ficha oficial.
 
 Os favoritos e a pesquisa guardada pertencem ao navegador em utilização. Copie o endereço da página para partilhar os filtros, a vista e a ordenação. Para atualizar o catálogo, execute novamente o comando de recolha indicado no README e recarregue a página.
+
+## Executável para Windows x64
+
+Abra o executável para consultar o painel. Fora do projeto, o catálogo fica em `%USERPROFILE%\.ia-leiloes\catalogo.db`. Para abrir uma base anterior, execute `.\ia-leiloes.exe --base "caminho\catalogo.db" servir`. Para a atualizar, substitua `servir` por `recolher`. Feche os dois programas antes de recuperar dados. Guarde a base atual e abra uma cópia de `catalogo.db.antes-rust.db` com outro nome. O comando `build --catalogo-local` inclui anúncios pessoais. Reserve esse HTML para uso privado.

@@ -43,12 +43,44 @@ jobs:
       - run: python tools/project.py verify
       - run: python tools/security_gate.py --profile webapp --offline --fail-on high
       - run: python tools/qa_capture.py
+  rust-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - run: cargo +stable fmt --manifest-path src/rust/Cargo.toml -- --check
+      - run: cargo +stable clippy --manifest-path src/rust/Cargo.toml --locked --all-targets -- -D warnings
+      - run: cargo +stable test --manifest-path src/rust/Cargo.toml --locked
+      - name: Auditar as dependências Cargo
+        run: |
+          curl -fLsS --retry 3 -o "$RUNNER_TEMP/cargo-audit.tgz" https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/cargo-audit-x86_64-unknown-linux-gnu-v0.23.0.tgz
+          echo "b77993532b253fcbf550996d7716465ec3d734d4e74e7f87bfb65a19add0fb59  $RUNNER_TEMP/cargo-audit.tgz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/cargo-audit.tgz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/cargo-audit-x86_64-unknown-linux-gnu-v0.23.0/cargo-audit" audit --file src/rust/Cargo.lock
+      - run: cargo +stable build --manifest-path src/rust/Cargo.toml --release --locked
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m playwright install --with-deps chromium
+      - name: Testar a paridade e o painel com o executável Rust
+        run: |
+          export IA_LEILOES_BIN="$PWD/src/rust/target/release/ia-leiloes"
+          test -x "$IA_LEILOES_BIN"
+          python -m pytest tests/ -q
+  rust-windows:
+    uses: ./.github/workflows/rust-windows.yml
   merge-ready:
     if: always()
     runs-on: ubuntu-latest
-    needs: verificar
+    needs: [verificar, rust-linux, rust-windows]
     steps:
       - name: Confirmar todas as verificações
         env:
           RESULTADO: ${{ needs.verificar.result }}
-        run: test "$RESULTADO" = success
+          RUST_LINUX: ${{ needs.rust-linux.result }}
+          RUST_WINDOWS: ${{ needs.rust-windows.result }}
+        run: test "$RESULTADO" = success && test "$RUST_LINUX" = success && test "$RUST_WINDOWS" = success

@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import os
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import __version__
@@ -9,6 +11,26 @@ from .analise import enriquecer
 from .bundler import construir
 from .paths import BASE, DIST, MANIFESTO, MEDIANAS, SITE
 from .servidor import recolher, servir
+
+
+@contextmanager
+def reservar(base):
+    """Partilhar a reserva de escrita com o executável Rust."""
+    base.parent.mkdir(parents=True, exist_ok=True)
+    with Path(str(base) + ".lock").open("a+b") as ficheiro:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                ficheiro.seek(0)
+                msvcrt.locking(ficheiro.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(ficheiro, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as erro:
+            raise SystemExit("Já existe uma recolha em curso.") from erro
+        yield
 
 
 def main(argv=None):
@@ -29,7 +51,8 @@ def main(argv=None):
     sub.add_parser("status", help="Apresentar a fase e a versão")
     op = parser.parse_args(argv)
     if op.acao == "recolher":
-        falhas = enriquecer(recolher(), BASE)
+        with reservar(BASE):
+            falhas = enriquecer(recolher(), BASE)
         if falhas:
             print(f"Fichas por atualizar na próxima recolha: {falhas}.")
     elif op.acao in ("serve", "servir"):

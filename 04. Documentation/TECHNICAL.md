@@ -11,3 +11,7 @@ O modo normal de construção não consulta a base. `--catalogo-local` incorpora
 ## Referência estatística
 
 O desvio percentual usa a mediana das vendas em €/m² por município e grupo de tipologia nos 12 meses do período do indicador 0012241. O preço usado é o maior entre o mínimo e o lance. O cálculo exige habitação, área positiva e territorialidade coerente. A identificação de direitos parciais é heurística.
+
+## Compatibilidade com Rust
+
+Os dois programas usam um bloqueio de ficheiro durante a recolha. O programa nativo cria uma cópia SQLite com o sufixo `.antes-rust.db` antes de alterar uma base existente. O servidor em 127.0.0.1 aceita pedidos condicionais com ETag e comprime as respostas com gzip. A cache tem em conta o ficheiro WAL e as medianas.

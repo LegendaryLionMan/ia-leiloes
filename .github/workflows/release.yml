@@ -18,7 +18,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
       sha: ${{ steps.sha.outputs.sha }}
@@ -81,6 +81,21 @@ jobs:
         run: |
           pip install -e ".[dev]"
           python -m pytest tests/ -q -m "not browser"
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable test --manifest-path src/rust/Cargo.toml --locked
+      - name: Auditar as dependências Cargo
+        run: |
+          curl -fLsS --retry 3 -o "$RUNNER_TEMP/cargo-audit.tgz" https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/cargo-audit-x86_64-unknown-linux-gnu-v0.23.0.tgz
+          echo "b77993532b253fcbf550996d7716465ec3d734d4e74e7f87bfb65a19add0fb59  $RUNNER_TEMP/cargo-audit.tgz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/cargo-audit.tgz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/cargo-audit-x86_64-unknown-linux-gnu-v0.23.0/cargo-audit" audit --file src/rust/Cargo.lock
+      - run: cargo +stable build --manifest-path src/rust/Cargo.toml --release --locked
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ia-leiloes-linux
+          path: src/rust/target/release/ia-leiloes
+          if-no-files-found: error
+          retention-days: 7
 
   #security-scan.yml reference kept inside verify output scope by placing security-gate between verify and publish
   security-gate:
@@ -92,8 +107,14 @@ jobs:
       fail_on: high
       upload_sbom: true
 
+  rust-windows:
+    needs: verify
+    uses: ./.github/workflows/rust-windows.yml
+    with:
+      sha: ${{ needs.verify.outputs.sha }}
+
   publish:
-    needs: [verify, security-gate]
+    needs: [verify, security-gate, rust-windows]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -135,10 +156,21 @@ jobs:
         with:
           name: sbom
           path: release-sbom
-      - name: Validar versão, gerar ZIP e HTML e calcular somas
+      - uses: actions/download-artifact@v8
+        with:
+          name: ia-leiloes-linux
+          path: release-linux
+      - uses: actions/download-artifact@v8
+        with:
+          name: ia-leiloes-windows
+          path: release-windows
+      - name: Validar versão, gerar ZIP e HTML, incluir executável Windows e calcular somas
         env:
           TAG: ${{ needs.verify.outputs.tag }}
-        run: python tools/release_package.py "$TAG"
+        run: |
+          chmod +x release-linux/ia-leiloes
+          python tools/release_package.py "$TAG" --rust-bin release-linux/ia-leiloes --windows-exe release-windows/ia-leiloes.exe
+          (cd dist && sha256sum --check SHA256SUMS.txt)
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
@@ -154,10 +186,12 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" --clobber \
               "dist/ia-leiloes-$TAG.zip" "dist/ia-leiloes-$TAG.html" \
+              "dist/ia-leiloes-$TAG-windows-x64.exe" \
               dist/SHA256SUMS.txt "dist/SECURITY-REPORT-$TAG.md" "dist/sbom-$TAG.cdx.json"
           else
             gh release create "$TAG" --verify-tag --title "IA Leilões $TAG" \
               --notes-file dist/notas.md --generate-notes \
               "dist/ia-leiloes-$TAG.zip" "dist/ia-leiloes-$TAG.html" \
+              "dist/ia-leiloes-$TAG-windows-x64.exe" \
               dist/SHA256SUMS.txt "dist/SECURITY-REPORT-$TAG.md" "dist/sbom-$TAG.cdx.json"
           fi

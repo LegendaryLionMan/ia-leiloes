@@ -11,6 +11,14 @@
       "pattern": "version = \"{version}\""
     },
     {
+      "path": "src/rust/Cargo.toml",
+      "pattern": "name = \"ia-leiloes\"\nversion = \"{version}\""
+    },
+    {
+      "path": "src/rust/Cargo.lock",
+      "pattern": "name = \"ia-leiloes\"\nversion = \"{version}\""
+    },
+    {
       "path": "project-status.json",
       "pattern": "\"versao\": \"{version}\""
     },
@@ -33,7 +41,7 @@
   ],
   "changelog": {
     "path": "CHANGELOG.md",
-    "unreleased": "",
+    "unreleased": "## [Unreleased]",
     "heading": "## {version} · {date_pt}",
     "changes_heading": "### Alterações",
     "pr_heading": "### Pedidos de integração"

@@ -30,3 +30,9 @@ Depois do primeiro pedido, a mediana da API usa 20 de 22 pedidos locais. No Chro
 **Verificação com a recolha nova.** 981 referências únicas em 40 páginas, 979 caminhos de fotografia e dois ícones genéricos omitidos. Foram conferidos os endereços das 981 linhas e abertas duas fichas externas, LO1537212026 e NP1274222026. A ordenação foi exercitada nos dois sentidos das 19 colunas. As 14 larguras verificadas entre 360 e 1920 píxeis mantiveram a deslocação horizontal dentro da tabela.
 
 Dos 981 anúncios, 121 permitiram comparação, incluindo 13 dos 53 em Faro. Ficaram de fora 594 usos sem referência residencial, 164 combinações de município e tipologia sem mediana, 96 direitos parciais ou lotes conjuntos e seis áreas por confirmar. Estes totais referem-se à recolha testada.
+
+## Validação de Rust em Windows x64
+
+Passaram os dez testes nativos em modo release, a formatação e o Clippy com avisos tratados como erros. Num ensaio fora do projeto, o executável recolheu 1038 anúncios em cerca de 35 segundos. A duração inclui a rede e não mede a velocidade da API. Para comparar os servidores, usar a mesma base e executar `python tools/medir_painel.py --url URL --pid PID` para cada processo.
+
+Os 96 testes do projeto passaram com o binário ativo. Os dois servidores devolveram os mesmos 1038 lotes e a mesma data de atualização. Em dois ensaios, o primeiro pedido demorou 29,95 e 46,42 ms em Python e 38,03 e 30,25 ms em Rust. As medianas seguintes foram 15,31 e 15,64 ms em Python e 15,22 e 15,64 ms em Rust. Ao medir diretamente o processo de cada servidor no segundo ensaio, a memória residente após abrir a tabela foi 30,45 MiB em Python e 21,03 MiB em Rust. Os resultados variam entre execuções e não demonstram uma aceleração de 3×.

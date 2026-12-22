@@ -3,8 +3,8 @@
   "name": "IA Leilões",
   "slug": "ia-leiloes",
   "kind": "project",
-  "stage": "02",
-  "focus": "Conferir anúncios e manter a distribuição local e a demonstração pública.",
+  "stage": "03",
+  "focus": "Verificar o executável Rust, a compatibilidade das recolhas e a distribuição autónoma.",
   "boilerplate": [
     {
       "repo": "LegendaryLionMan/legendarylionman-webapp-boilerplate",
@@ -20,7 +20,7 @@
     }
   ],
   "versao": "0.1.4",
-  "fase": "02. Implementation",
+  "fase": "03. Testing",
   "estado": "Em desenvolvimento no GitHub",
   "github": {
     "repositorio": "LegendaryLionMan/ia-leiloes",
@@ -35,6 +35,7 @@
       "dados-publicos",
       "cartografia",
       "leaflet",
+      "rust",
       "python",
       "sqlite",
       "offline-first",

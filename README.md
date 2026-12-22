@@ -13,7 +13,7 @@
 
 Painel em português europeu para descobrir imóveis em venda pública, comparar zonas e investigar o preço de cada anúncio. A tabela, o mapa e os indicadores respondem aos mesmos filtros. Cada ficha inclui a referência e a ligação ao anúncio oficial do e-Leilões.
 
-**Anúncios reais** — Descarregue o ZIP da [versão v0.1.4](https://github.com/LegendaryLionMan/ia-leiloes/releases/tag/v0.1.4) e siga o arranque rápido. A [demonstração](https://legendarylionman.github.io/ia-leiloes/) e o HTML disponível na mesma versão usam 36 anúncios fictícios para explorar a aplicação sem instalar Python.
+**Anúncios reais** — No Windows x64, use o executável descrito no arranque rápido. Para usar Python, descarregue o ZIP da [versão v0.1.4](https://github.com/LegendaryLionMan/ia-leiloes/releases/tag/v0.1.4) e siga o arranque rápido. A [demonstração](https://legendarylionman.github.io/ia-leiloes/) e o HTML disponível na mesma versão usam 36 anúncios fictícios para explorar a aplicação sem instalar Python.
 
 ![Análise de mercado em Faro na aplicação local](qa_screenshots/painel-faro.png)
 
@@ -28,6 +28,21 @@ Painel em português europeu para descobrir imóveis em venda pública, comparar
 | ![Concelhos](qa_screenshots/04_tablet_landscape.png) | ![Mercado](qa_screenshots/05_desktop.png) | ![Detalhe](qa_screenshots/06_desktop_offline.png) |
 
 ## 🚀 Arranque rápido
+
+### Windows x64 com Rust
+
+Descarregue o ficheiro terminado em `-windows-x64.exe` na versão que o inclua e mude o nome para `ia-leiloes.exe`. Abra-o com um duplo clique. O primeiro arranque precisa de rede para criar o catálogo. Nos arranques seguintes pode consultar os dados guardados. Mantenha a janela aberta enquanto utiliza o painel.
+
+Para atualizar os anúncios ou criar uma demonstração com dados fictícios, execute no PowerShell na pasta do programa.
+
+```powershell
+.\ia-leiloes.exe recolher
+.\ia-leiloes.exe build --out demo.html
+```
+
+Para compilar a partir do código fonte, execute `cargo build --release --locked --manifest-path src/rust/Cargo.toml`. O executável fica em `src/rust/target/release/`.
+
+### Alternativa em Python
 
 Extraia o ZIP numa pasta ou obtenha o código com Git.
 
@@ -90,7 +105,7 @@ O servidor comprime as respostas e reutiliza o catálogo preparado até haver al
 | Pasta | Conteúdo |
 |---|---|
 | [00. Requirements](00.%20Requirements/REQUIREMENTS.md) | Requisitos e critérios de aceitação |
-| [01. Planning](01.%20Planning/PLAN.md) | Prioridades e evolução prevista |
+| [01. Planning](01.%20Planning/PLAN.md) | Migração para Rust, critérios de aceitação e evolução prevista |
 | [02. Implementation](02.%20Implementation/README.md) | Arquitetura, persistência e cartografia |
 | [03. Testing](03.%20Testing/TESTING.md) | Procedimento de verificação |
 | [04. Documentation](04.%20Documentation/USER_MANUAL.md) | Manual de utilização |
