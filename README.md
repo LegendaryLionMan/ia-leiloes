@@ -13,7 +13,7 @@
 
 A aplicação e as ferramentas de manutenção são escritas em [Rust](src/rust/). O painel usa WebAssembly, JavaScript, HTML e CSS para explorar imóveis em venda pública e comparar preços. A tabela, o mapa e os indicadores respondem aos mesmos filtros. Cada ficha inclui a referência e a ligação ao anúncio oficial do e-Leilões.
 
-**Anúncios reais** — No Windows x64, use o executável descrito no arranque rápido. Consulte os ficheiros da [versão v0.1.7](https://github.com/LegendaryLionMan/ia-leiloes/releases/tag/v0.1.7) e siga o arranque rápido. A [demonstração](https://legendarylionman.github.io/ia-leiloes/) e o HTML disponível na mesma versão usam 36 anúncios fictícios para explorar a aplicação sem instalação.
+**Anúncios reais** — No Windows x64, use o executável descrito no arranque rápido. Consulte os ficheiros da [versão v0.1.8](https://github.com/LegendaryLionMan/ia-leiloes/releases/tag/v0.1.8) e siga o arranque rápido. A [demonstração](https://legendarylionman.github.io/ia-leiloes/) e o HTML disponível na mesma versão usam 36 anúncios fictícios para explorar a aplicação sem instalação.
 
 ![Análise de mercado em Faro na aplicação local](qa_screenshots/painel-faro.png)
 
