@@ -1,43 +1,21 @@
-# Publicar uma versão
+# Publicação
 
-Cada pedido de integração aceite em `main` publica uma versão: menos de 5 pedidos na versão → incremento do último número (`v0.1.0` → `v0.1.1`), 5 ou mais → incremento do número do meio (`v0.1.4` → `v0.2.0`); o primeiro número só muda com aprovação do responsável (Actions → *Release on merge* → Run workflow → `bump: major`).
+Integre por pedido de integração em `main`. Registe as alterações em `[Unreleased]`. A versão de referência está em `src/rust/Cargo.toml` e os outros campos em `tools/release.json`. O comando `release guard --base origin/main` impede alterações manuais à versão.
 
-O fluxo `.github/workflows/auto-release.yml` e `tools/auto_release.py` (do WebApp Boilerplate), configurados em `tools/release.json`, atualizam `project-status.json`, `pyproject.toml`, `src/ia_leiloes/__init__.py`, `tools/branding.json`, `site/index.html` e o README, acrescentam ao histórico a secção `## X.Y.Z · data` com a lista de pedidos, abrem e integram o pedido `release: vX.Y.Z` depois de `merge-ready`, criam a etiqueta e iniciam [Publicar versão](../.github/workflows/release.yml) e Pages. O passo *Só o fluxo de publicação altera a versão* rejeita qualquer pedido que altere a versão, seja qual for o assistente ou a pessoa.
+## Antes da integração
 
-> [!WARNING]
-> Only the repository owner should create or enter `RELEASE_TOKEN` on GitHub. Never paste tokens into chats, issues, or tracked files.
+1. Execute a [verificação completa](../04.%20Documentation/DEVELOPMENT.md).
+2. Confirme a validação de segurança, as dependências Cargo e a compilação em Linux e Windows.
+3. Teste o executável Windows x64 fora da cópia de trabalho.
+4. Verifique que a demonstração autónoma contém apenas os 36 exemplos.
+5. Aguarde o resultado de `merge-ready`.
 
-Do this once, right after creating the repository on GitHub (it works from a phone browser too).
+## Automatização
 
-1. No pedido de integração, descreva a alteração no [histórico](../CHANGELOG.md) sob `## [Unreleased]` e não altere a versão nem crie etiquetas. Rever o texto dos anexos em `tools/release_package.py` quando mudarem.
-2. Depois da integração, o fluxo *Release on merge* espera por `merge-ready` no pedido `release: vX.Y.Z`, integra-o, cria a etiqueta anotada no commit da integração e inicia *Publicar versão*, que repete a validação da etiqueta (`auto_release.py check-tag`), a porta de segurança (`security_gate.py --profile webapp --offline --fail-on high --release-version "$TAG" --commit "$SHA" --validate-sbom`), os testes não-visuais (`pytest tests/ -q -m "not browser"`) e executa `gh release create` com o ZIP, o HTML, `SHA256SUMS.txt`, o relatório de segurança e o SBOM CycloneDX.
-3. Conferir os anexos, recalcular as somas após transferência e verificar o endereço de Pages. Para corrigir uma versão já publicada, integre outra alteração (nova versão).
-4. Se o fluxo falhar (verificação falhada ou conflito), corrija a causa e execute *Release on merge* à mão; uma versão integrada mas sem etiqueta é concluída na execução seguinte. O pedido de versão é aberto com o segredo do repositório `RELEASE_TOKEN` (token de acesso pessoal do responsável, com Contents, Pull requests e Workflows em leitura e escrita), para que as verificações corram como em qualquer pedido; sem ele, o GitHub retém-nas em cada versão até o responsável carregar em *Approve and run workflows*.
+O fluxo [Release on merge](../.github/workflows/auto-release.yml) executa a ferramenta Rust `release`. Com menos de cinco pedidos aumenta o último número. A partir de cinco aumenta o número do meio. Só o responsável autoriza o incremento do primeiro número. O fluxo abre e integra o pedido de versão, cria a etiqueta e inicia a publicação e o Pages.
 
-```mermaid
-flowchart LR
-    PR["Pedido integrado em main"] --> Auto["auto-release.yml\natualiza versões e histórico"]
-    Auto --> RelPR["Pedido release/vX.Y.Z\nverificações obrigatórias"]
-    RelPR --> Tag["Etiqueta vX.Y.Z no commit"]
-    Tag --> Gate["release.yml\nverify + security-gate"]
-    Gate --> Pub["Publicar GitHub Release\nZIP, HTML, SBOM e atestação"]
-```
+O fluxo [Publicar versão](../.github/workflows/release.yml) fixa a revisão da etiqueta, executa os testes e compara a revisão analisada pela verificação de segurança. A ferramenta `release package` lê a árvore Git de HEAD, valida o executável de Windows e gera a demonstração e as somas. Para ensaiar localmente em Windows, compile os binários otimizados e execute `src/rust/target/release/release.exe package vX.Y.Z` com a versão da cópia de trabalho.
 
-Resumo do fluxo: após cada pedido integrado em `main`, `auto-release.yml` calcula o incremento SemVer, atualiza os ficheiros e abre `release/vX.Y.Z`; após `merge-ready`, cria a etiqueta e inicia `release.yml`, que valida o commit da etiqueta com `security-gate` antes de publicar o ZIP, HTML, somas SHA-256, relatório de segurança e SBOM.
+## Depois da publicação
 
-## Gestão do repositório
-
-Use `python tools/project.py sync-github` quando alterar a descrição, os tópicos ou o endereço de Pages. Requer o GitHub CLI autenticado e o origin correto. Configure Pages com GitHub Actions, habilite a análise de código e exija `merge-ready` nas regras de proteção de main. A demonstração é atualizada com a integração em main.
-
-### Lista de verificação local
-
-- [ ] `python tools/check_documentation.py` (sem erros de ligações, âncoras ou equivalentes de texto)
-- [ ] `python tools/project.py doctor --offline`
-- [ ] `python tools/project.py verify`
-- [ ] `python tools/security_audit.py`
-- [ ] `python tools/security_gate.py --profile webapp --offline --fail-on high`
-- [ ] `python tools/deps_check.py --profile webapp --offline --markdown`
-
-## Distribuição nativa
-
-Confirmar a versão do Cargo e o ficheiro de bloqueio. Executar o programa Windows x64 fora do projeto sem Python no PATH. Verificar os resumos SHA-256 do executável, do ZIP e do HTML. A demonstração publicada no Pages e no HTML deve conter apenas os 36 anúncios fictícios.
+Confirme os SHA-256 do ZIP, HTML e EXE, a proveniência, o relatório de segurança e o inventário CycloneDX. Abra a demonstração pública e confira a versão e os exemplos. Atualize `main` por avanço rápido. Se um passo falhar, consulte os registos do fluxo antes de repetir a publicação. Preserve a etiqueta já distribuída.

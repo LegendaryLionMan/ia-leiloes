@@ -3,6 +3,7 @@
   "auto_pr": false,
   "cooldown_days": 5,
   "schedule": "weekly",
+  "update_ecosystems": ["cargo"],
   "disallowed_licenses": [
     "GPL-3.0-only",
     "AGPL-3.0-only",

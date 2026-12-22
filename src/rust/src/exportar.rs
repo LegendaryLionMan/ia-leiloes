@@ -6,7 +6,7 @@ use std::io::Write;
 use std::path::Path;
 
 pub const INDEX: &str = include_str!("../../../site/index.html");
-pub const APP: &str = include_str!("../../../site/app.js");
+pub const APP: &str = include_str!(concat!(env!("OUT_DIR"), "/app.js"));
 pub const MAPA: &str = include_str!("../../../site/mapa.js");
 pub const ESTILO: &str = include_str!("../../../site/estilo.css");
 pub const TERRITORIO: &str = include_str!("../../../site/territorio.json");

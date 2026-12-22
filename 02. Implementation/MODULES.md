@@ -1,16 +1,20 @@
 # Módulos
 
-| Área | Caminho no pacote src/ia_leiloes | Contrato |
-|---|---|---|
-| Arranque | cli.py e __main__.py | Comandos de operação, versão e diagnóstico |
-| Recursos | paths.py | Localizar recursos da cópia de trabalho ou da instalação |
-| Recolha | fonte.py | Pedidos HTTPS limitados, validação de páginas e referências |
-| Análise | analise.py | Sinais, tipologias, preço por m², desvio e motivo de exclusão |
-| Persistência e API | servidor.py | SQLite e respostas HTTP em 127.0.0.1 |
-| Distribuição | bundler.py | Incluir a aplicação e os dados escolhidos num único HTML |
+Os caminhos seguintes partem de [src/rust](../src/rust/).
 
-A apresentação é partilhada entre a edição local e a autónoma. O ficheiro site/mapa.js fornece o acesso ao pacote incorporado. site/app.js gere filtros, ordenação, colunas e detalhe. As ferramentas em tools/ dependem do pacote e não são carregadas pelo painel.
+| Componente | Responsabilidade |
+|---|---|
+| `src/main.rs` | Comandos, caminhos locais e arranque no Windows |
+| `src/fonte.rs` | Consulta, paginação, validação e recuperação de pedidos |
+| `src/catalogo.rs` | SQLite, histórico, bloqueio exclusivo e cópia de segurança |
+| `src/analise.rs` | Sinais de risco, tipologias, área e comparação municipal |
+| `src/servidor.rs` | Serviço HTTP local, compressão, ETag e cache |
+| `src/exportar.rs` | Demonstração, inclusão dos recursos e exportação privada |
+| `web/painel.rs` e `build.rs` | Compilação para WebAssembly, seleção, preços, ordenação numérica e indicadores |
+| `src/bin/dados.rs` | Conversão das medianas do INE e dos polígonos CAOP |
+| `src/bin/qa.rs` | Automatização do Chromium, galeria, cabeçalho e desempenho |
+| `src/bin/projeto.rs` | Reservas, diagnóstico, documentos, verificação e integração com GitHub |
+| `src/bin/security.rs` e `src/bin/deps-check.rs` | Segurança, inventário CycloneDX e atualização de dependências |
+| `src/bin/release.rs` | Versão, histórico, preparação e validação dos anexos |
 
-## Módulos de src/rust/src
-
-`fonte.rs` recolhe os anúncios. `catalogo.rs` gere SQLite e a cópia de segurança. `analise.rs` calcula os indicadores. `servidor.rs` serve o painel e a API em endereço local. `exportar.rs` gera o HTML autónomo.
+Em [site](../site/), o JavaScript gere o DOM, o endereço, as preferências, a ordenação linguística em português e a integração com Leaflet. O ficheiro fonte `app.js` recebe o módulo compilado durante a construção. O navegador usa a cópia servida pela aplicação ou incorporada no HTML.

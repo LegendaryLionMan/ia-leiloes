@@ -10,4 +10,4 @@ O projeto segue os dois modelos de LegendaryLionMan. As revisões e versões est
 
 O projeto usa os mecanismos de manutenção aplicáveis à web. O firmware, a telemetria de dispositivos, a gestão de uma família de relógios e a integração opcional MiniMax ficam fora do produto. Não se substituem fontes de leilões por dados de demonstração na instalação local.
 
-Antes de cada nova versão, rever o inventário com `python tools/project.py upgrade --plan`.
+Antes de cada nova versão, rever o inventário com `cargo run --locked --manifest-path src/rust/Cargo.toml --bin projeto -- upgrade --plan`.

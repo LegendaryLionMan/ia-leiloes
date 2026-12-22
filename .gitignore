@@ -1,7 +1,7 @@
 # Rust
 /src/rust/target/
 
-# Python
+# Ignorar também os resíduos de instalações anteriores
 __pycache__/
 *.py[cod]
 *$py.class

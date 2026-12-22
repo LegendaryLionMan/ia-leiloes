@@ -2,18 +2,10 @@
   "branch": "main",
   "tag_prefix": "v",
   "version_file": {
-    "path": "src/ia_leiloes/__init__.py",
-    "pattern": "__version__ = \"{version}\""
+    "path": "src/rust/Cargo.toml",
+    "pattern": "name = \"ia-leiloes\"\nversion = \"{version}\""
   },
   "files": [
-    {
-      "path": "pyproject.toml",
-      "pattern": "version = \"{version}\""
-    },
-    {
-      "path": "src/rust/Cargo.toml",
-      "pattern": "name = \"ia-leiloes\"\nversion = \"{version}\""
-    },
     {
       "path": "src/rust/Cargo.lock",
       "pattern": "name = \"ia-leiloes\"\nversion = \"{version}\""
@@ -46,7 +38,7 @@
     "changes_heading": "### Alterações",
     "pr_heading": "### Pedidos de integração"
   },
-  "verify": "python tools/versao.py \"v$(python -c 'import json; print(json.load(open(\"project-status.json\", encoding=\"utf-8\"))[\"versao\"])')\"",
+  "verify": "cargo run --quiet --locked --manifest-path src/rust/Cargo.toml --bin release -- check-current",
   "check_workflows": [
     "verify.yml"
   ],

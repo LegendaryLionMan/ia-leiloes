@@ -17,7 +17,7 @@ Use this guide whenever you write or update user manuals, READMEs, release guide
 
 ## 2. Soft Readability Targets (`--advisory`)
 
-`python tools/check_documentation.py --advisory` flags dense prose for review without breaking CI:
+`cargo run --locked --manifest-path src/rust/Cargo.toml --bin projeto -- docs --advisory` flags dense prose for review without breaking CI:
 
 | Element | Target | Purpose |
 | :--- | :--- | :--- |
@@ -27,19 +27,14 @@ Use this guide whenever you write or update user manuals, READMEs, release guide
 
 ---
 
-## 3. Separating Command Safety Tiers
+## 3. Identificar os efeitos de cada comando
 
-Always label commands in manuals and Quick Starts under explicit execution tiers so users never trigger side effects unintentionally:
+1. Consulta local com `ia-leiloes status`, `ia-leiloes doctor`, `projeto docs` e `security --offline`.
+2. Geração local com `ia-leiloes build`, `qa capture` e `qa banner`.
+3. Servidor em `127.0.0.1` com `ia-leiloes servir --porta 8765`.
+4. Atualização de dados com `ia-leiloes recolher` e `dados ine`.
+5. Alterações remotas com `projeto sync-github` e os fluxos de publicação.
 
-1. **Read-Only Local Checks** — `cli status`, `cli doctor`, `pytest`, `check_documentation.py`, `security_audit.py`, `install_harness_rules.py --dry-run`.
-2. **Local Build & Asset Generators** — `cli build`, `qa_capture.py`, `render_branding.py`, `render_icons.py`.
-3. **Local Loopback Preview Server (`127.0.0.1`)** — `cli serve --port 8765` (never `0.0.0.0`).
-4. **Live AI Calls, Global Config & Remote Admin** — `mmx` without `--dry-run`, `install_harness_rules.py` without `--dry-run`, GitHub `gh` mutations.
+## 4. Avisos
 
----
-
-## 4. Warnings Before Side-Effecting Actions
-
-- **Live MiniMax calls (`mmx`)**: Run `--dry-run` first; live requests spend API credits and write media outputs.
-- **Global harness sync (`install_harness_rules.py`)**: Run `--dry-run` first to review exact targets before writing outside the repository.
-- **Repository bootstrap (`tools/bootstrap.py`)**: Runs once per copy; run `--dry-run` first to validate the package slug and preview rewrites.
+Antes de uma operação de escrita identifique o destino e indique como conservar os dados. Distinga a demonstração do HTML pessoal. Avise que as fotografias e o mapa de ruas requerem rede. Explique a autorização necessária antes de publicar ou alterar a configuração do GitHub.

@@ -1,6 +1,6 @@
 # Consultar o painel
 
-Para experimentar os controlos, abra a [demonstração](https://legendarylionman.github.io/ia-leiloes/). A faixa superior identifica os imóveis fictícios. Para consultar anúncios reais, siga o [arranque rápido](../README.md). O comando `python servidor.py build --catalogo-local` guarda uma cópia datada num HTML autónomo para uso pessoal. Gere uma nova cópia após atualizar os anúncios. As fotografias, as ruas e a abertura da ficha oficial requerem acesso à rede.
+Para experimentar os controlos, abra a [demonstração](https://legendarylionman.github.io/ia-leiloes/). A faixa superior identifica os imóveis fictícios. Para consultar anúncios reais, siga o [arranque rápido](../README.md). O comando `.\ia-leiloes.exe build --catalogo-local` guarda uma cópia datada num HTML autónomo para uso pessoal. Gere uma nova cópia após atualizar os anúncios. As fotografias, as ruas e a abertura da ficha oficial requerem acesso à rede.
 
 Escolha um distrito no mapa e depois um concelho. A legenda identifica a métrica ativa. A camada de ruas precisa de ligação à Internet. Use «Valor mínimo até» para limitar o preço anunciado. Na tabela, clique no cabeçalho para ordenar e volte a clicar para inverter. O título expande o detalhe. Use a estrela para acompanhar e a ligação Anúncio para abrir a origem. Em Análise de mercado, use «Só imóveis comparáveis» para restringir a seleção a imóveis com cálculo disponível. A data da última recolha aparece acima dos indicadores.
 

@@ -4,7 +4,7 @@ Indique o efeito para quem usa o painel e o identificador do requisito.
 
 ## Verificação
 
-- [ ] Executei `python tools/project.py verify`.
+- [ ] Executei `cargo run --locked --manifest-path src/rust/Cargo.toml --bin projeto -- verify`.
 - [ ] Confirmei a fonte, as unidades e as datas dos dados afetados.
 - [ ] Verifiquei a interface a 360, 768 e 1440 píxeis quando aplicável.
 - [ ] Atualizei o histórico, os guias e as competências correspondentes.
