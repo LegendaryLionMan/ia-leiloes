@@ -29,7 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - run: rustup target add wasm32-unknown-unknown
       - name: Evaluate dependency health & licenses
         id: deps
@@ -47,15 +49,15 @@ jobs:
           echo "license_violations=$(jq -er '.license_violations | length' .tmp/deps-report.json)" >> "$GITHUB_OUTPUT"
           exit "$status"
       - name: Update rolling Dependency Health issue
-        if: always() && hashFiles('.tmp/deps-report.json') != '' && (steps.deps.outputs.updates != '0' || steps.deps.outputs.license_violations != '0')
+        if: always() && hashFiles('.tmp/deps-report.json') != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh label create dependencies --color 0366d6 --description "Dependency health reports" 2>/dev/null || true
-          num="$(gh issue list --state open --label dependencies --search "Dependency Health Report in:title" --json number --jq '.[0].number // empty')"
+          num="$(gh issue list --state open --label dependencies --search "Dependency Health Report in:title" --json number,title,author --jq '[.[] | select(.title == "Dependency Health Report" and .author.login == "app/github-actions")][0].number // empty')"
           if [ -n "$num" ]; then
             gh issue edit "$num" --body-file .tmp/DEPS-REPORT.md
-          else
+          elif jq -e '.updates_available > 0 or (.license_violations | length) > 0' .tmp/deps-report.json >/dev/null; then
             gh issue create --title "Dependency Health Report" --label dependencies --body-file .tmp/DEPS-REPORT.md
           fi
       - name: Open/update grouped safe dependency PR (opt-in only)
@@ -90,9 +92,9 @@ jobs:
           git add src/rust/Cargo.lock
           git commit -m "chore(deps): apply safe dependency updates"
           if [ -n "$old_sha" ]; then
-            git push --force-with-lease="$branch:$old_sha" origin "$branch"
+            git -c 'credential.https://github.com.helper=!gh auth git-credential' push --force-with-lease="$branch:$old_sha" origin "$branch"
           else
-            git push origin "$branch"
+            git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin "$branch"
           fi
           if ! gh pr view "$branch" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$branch" --title "chore(deps): safe dependency updates" \

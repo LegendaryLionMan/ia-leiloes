@@ -22,6 +22,12 @@ cargo clippy --locked --manifest-path src/rust/Cargo.toml --all-targets -- -D wa
 
 `verify` verifica a versão, os documentos e a segurança. Gera o HTML de demonstração e executa os testes Cargo e os cenários em Chromium. Para medir o programa otimizado use `src/rust/target/release/qa medir` com uma base preenchida. Pode indicar uma base com `IA_LEILOES_DB` ou medir um servidor já em execução com `--url http://127.0.0.1:8765 --pid PID`.
 
+### Verificação dos fluxos
+
+O [CodeQL](../.github/workflows/codeql.yml) analisa Rust, JavaScript e os fluxos do GitHub Actions nos pedidos de integração, em cada envio para `main` e à segunda-feira. Mantenha uma única configuração de análise no repositório. A configuração predefinida do GitHub impede o envio de resultados deste fluxo.
+
+Para repetir a auditoria com rede, instale as versões de cargo-audit e zizmor indicadas em [security-scan.yml](../.github/workflows/security-scan.yml). Execute `cargo run --locked --manifest-path src/rust/Cargo.toml --bin security -- --fail-on high`. Se faltar uma ferramenta ou o relatório for inválido, a publicação fica bloqueada. Para verificar apenas os fluxos locais, execute `zizmor --offline .github/workflows`.
+
 ## Preparação de dados
 
 > [!WARNING]
@@ -32,7 +38,7 @@ cargo run --locked --manifest-path src/rust/Cargo.toml --bin dados -- ine --fich
 cargo run --locked --manifest-path src/rust/Cargo.toml --bin dados -- mapa distritos.geojson concelhos.geojson --out .tmp/territorio.json
 ```
 
-Sem `--ficheiro`, a ferramenta consulta o INE. Verifique o indicador 0012241, a unidade, os 12 meses e o território. A preparação de limites aceita polígonos e multipolígonos com os campos `Distrito` e `Concelho`. A substituição da cartografia exige 18 distritos e 278 concelhos. Depois de alterar os dados, recompile para distribuir os recursos atualizados.
+Sem `--ficheiro`, a ferramenta consulta o INE e faz até três tentativas em caso de falha transitória. Use `--out .tmp/medianas.json` para comparar o resultado com a série anterior. Verifique o indicador 0012241, a unidade, os 12 meses e o território. A preparação de limites aceita polígonos e multipolígonos com os campos `Distrito` e `Concelho`. A substituição da cartografia exige 18 distritos e 278 concelhos. Depois de alterar os dados, recompile para distribuir os recursos atualizados.
 
 ## Manutenção
 

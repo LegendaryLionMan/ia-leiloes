@@ -1,6 +1,8 @@
 # Arquitetura técnica
 
-O [mapa de módulos](../02.%20Implementation/MODULES.md) identifica os componentes. A interface usa HTML, CSS e JavaScript para os controlos e a cartografia. O módulo Rust `web/painel.rs` é compilado por `build.rs` para WebAssembly e incorporado em `app.js`. A entrada de texto usa UTF-8. Os valores numéricos em falta usam NaN na fronteira do módulo. A seleção distingue os candidatos do mapa dos resultados da tabela. A mediana usa seleção parcial. A aplicação local serve os ficheiros e as rotas `/api/catalogo` e `/api/zonas`. A primeira devolve a recolha mais recente, os detalhes disponíveis e os valores anteriores. A segunda fornece os nomes para filtrar sem carregar polígonos. Consulte a [implementação](../02.%20Implementation/README.md) para os critérios de atualização.
+O [mapa de módulos](../02.%20Implementation/MODULES.md) identifica os componentes. A interface usa HTML, CSS e JavaScript para os controlos e a cartografia. O módulo Rust `web/painel.rs` é compilado por `build.rs` para WebAssembly e incorporado em `app.js`. A entrada de texto usa UTF-8. Os valores numéricos em falta usam NaN na fronteira do módulo. A seleção distingue os candidatos do mapa dos resultados da tabela. A mediana usa seleção parcial.
+
+A aplicação local serve os ficheiros e as rotas `/api/catalogo` e `/api/zonas`. A primeira devolve a recolha mais recente, os detalhes disponíveis e os valores anteriores. A segunda fornece os nomes para filtrar sem carregar polígonos. Consulte a [implementação](../02.%20Implementation/README.md) para os critérios de atualização.
 
 ## Distribuição autónoma
 

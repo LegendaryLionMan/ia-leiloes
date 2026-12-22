@@ -80,7 +80,9 @@ Explore os 18 distritos e 278 concelhos do continente. Alterne entre número de 
 
 Selecione o título para expandir a linha. Consulte os excertos sinalizados pela leitura automática, os valores da recolha anterior e a base da comparação estatística. A estrela acompanha o imóvel no navegador. A ligação Anúncio abre a referência oficial.
 
-A análise cruza apartamentos e moradias com a mediana municipal das vendas residenciais por tipologia, nos últimos 12 meses do período estatístico. O preço de comparação é o maior entre o mínimo e o lance atual. O desvio é **100 × (1 − preço de comparação / (área privativa × mediana municipal por m²))**. Um resultado negativo significa que o preço está acima da referência. A coluna «Ao mínimo / zona» usa apenas o mínimo. O desvio mede distância à mediana, sem prever a adjudicação, o preço de revenda ou a rentabilidade.
+A análise cruza apartamentos e moradias com a mediana municipal das vendas residenciais por tipologia, nos últimos 12 meses do período estatístico. O preço de comparação é o maior entre o mínimo e o lance atual.
+
+O desvio é **100 × (1 − preço de comparação / (área privativa × mediana municipal por m²))**. Um resultado negativo significa que o preço está acima da referência. A coluna «Ao mínimo / zona» usa apenas o mínimo. O desvio mede distância à mediana, sem prever a adjudicação, o preço de revenda ou a rentabilidade.
 
 A linha explica a falta de comparação para direitos parciais detetados, lotes conjuntos, áreas desconhecidas e combinações sem referência estatística. Convém confirmar a descrição oficial, incluindo ocupação e condições de venda. A identificação automática de expressões pode falhar.
 
@@ -118,9 +120,13 @@ A aplicação, os testes e as ferramentas usam Rust. No navegador, WebAssembly f
 
 ## 📦 Versões e próximos passos
 
-A versão de desenvolvimento e os tópicos do GitHub estão no [manifesto](project-status.json). O fluxo de release valida a etiqueta SemVer, executa a verificação e publica o arquivo ZIP com soma SHA-256 após o envio de uma etiqueta aprovada. Consulte o [histórico](CHANGELOG.md) e o [procedimento de publicação](05.%20Go-Live/RELEASE.md).
+A versão de desenvolvimento e os tópicos do GitHub estão no [manifesto](project-status.json). O fluxo de publicação valida a etiqueta SemVer e testa a revisão correspondente. Publica o ZIP, o HTML e o executável com as somas SHA-256. Consulte o [histórico](CHANGELOG.md) e o [procedimento de publicação](05.%20Go-Live/RELEASE.md).
 
 Pesquisas com várias zonas, notificações automáticas e integração de Finanças e ESTAMO estão no [plano de evolução](01.%20Planning/PLAN.md).
+
+## Verificação do código
+
+O [CodeQL](.github/workflows/codeql.yml) analisa Rust, JavaScript e os fluxos do GitHub Actions. A [auditoria](.github/workflows/security-scan.yml) verifica as dependências e os fluxos antes de publicar. Consulte os [passos para reproduzir os testes](04.%20Documentation/DEVELOPMENT.md).
 
 ## Licença e atribuições
 

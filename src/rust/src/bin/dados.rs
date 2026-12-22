@@ -41,6 +41,44 @@ fn normal(s: &str) -> String {
         .filter(|c| !is_combining_mark(*c))
         .collect()
 }
+fn consultar_ine(url: &str) -> Result<String> {
+    let client = reqwest::blocking::Client::builder()
+        .user_agent(concat!(
+            "IA-Leiloes/",
+            env!("CARGO_PKG_VERSION"),
+            " (+https://github.com/LegendaryLionMan/ia-leiloes)"
+        ))
+        .connect_timeout(Duration::from_secs(10))
+        .timeout(Duration::from_secs(30))
+        .build()?;
+    let mut attempt = 0;
+    loop {
+        let response = client
+            .get(url)
+            .header(reqwest::header::ACCEPT, "application/json")
+            .send()
+            .and_then(reqwest::blocking::Response::error_for_status)
+            .and_then(reqwest::blocking::Response::text);
+        match response {
+            Ok(body) => return Ok(body),
+            Err(err)
+                if attempt < 2
+                    && (err.is_timeout()
+                        || err.is_connect()
+                        || err.is_request()
+                        || err.is_body()
+                        || err.status().is_some_and(|s| s.is_server_error())) =>
+            {
+                std::thread::sleep(Duration::from_secs(1 << attempt));
+                attempt += 1;
+            }
+            Err(err) => return Err(err).context(
+                "Não foi possível consultar o INE. Pode usar --ficheiro com uma resposta guardada.",
+            ),
+        }
+    }
+}
+
 fn converter(dados: &Value) -> Result<Value> {
     let s = &dados[0];
     ensure!(s["IndicadorCod"] == "0012241", "Indicador inesperado");
@@ -218,13 +256,7 @@ fn main() -> Result<()> {
         Acao::Ine { ficheiro, out } => {
             let s = match ficheiro {
                 Some(p) => fs::read_to_string(p)?,
-                None => reqwest::blocking::Client::builder()
-                    .timeout(Duration::from_secs(30))
-                    .build()?
-                    .get(INE)
-                    .send()?
-                    .error_for_status()?
-                    .text()?,
+                None => consultar_ine(INE)?,
             };
             let dados = converter(&serde_json::from_str(s.trim_start_matches('\u{feff}'))?)?;
             gravar(
@@ -266,6 +298,33 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ine_repete_falha_transitoria() {
+        use std::{
+            io::{BufRead, BufReader},
+            net::TcpListener,
+        };
+        let server = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = server.local_addr().unwrap();
+        let handle = std::thread::spawn(move || {
+            for status in ["503 Service Unavailable", "200 OK"] {
+                let (mut socket, _) = server.accept().unwrap();
+                socket
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                let mut lines = BufReader::new(&socket).lines().map_while(Result::ok);
+                assert!(lines.any(|l| l.is_empty()));
+                write!(
+                    socket,
+                    "HTTP/1.1 {status}\r\nConnection: close\r\nContent-Length: 2\r\n\r\n[]"
+                )
+                .unwrap();
+            }
+        });
+        assert_eq!(consultar_ine(&format!("http://{addr}/")).unwrap(), "[]");
+        handle.join().unwrap();
+    }
+
     #[test]
     fn ine_ignora_totais_e_homonimos() {
         let l = |codigo: &str, nome: &str, tipo: &str, valor: &str| json!({"geocod":codigo,"geodsg":nome,"dim_3":tipo,"valor":valor});

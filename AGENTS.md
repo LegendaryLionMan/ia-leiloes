@@ -27,6 +27,8 @@ cargo run --locked --bin projeto -- verify
 
 A verificação inclui o controlo de credenciais, a estrutura, os testes Cargo, os exemplos públicos e o navegador a 360, 768 e 1440 píxeis. Preserve o catálogo pessoal fora do Git. Após alterações visuais, execute `cargo run --locked --bin qa -- capture` e reveja as imagens. Use `qa banner` ao alterar a marca. Atualize os guias, o histórico, as fases e ambas as cópias das competências. Mantenha os apontadores dos outros assistentes curtos.
 
+Ao alterar fluxos, fixe as ações externas pelo identificador completo do commit e mantenha a versão em comentário. Use `$/` nos fluxos locais e `persist-credentials: false` no checkout. Confirme as três análises do CodeQL e a auditoria com rede.
+
 ## Publicar
 
 Registe alterações em `[Unreleased]`. Aguarde `merge-ready` e integre por pedido de integração. O fluxo [Release on merge](.github/workflows/auto-release.yml) utiliza [release](src/rust/src/bin/release.rs) e [release.json](tools/release.json) para versionar o pacote Cargo e os recursos. Apenas o fluxo atualiza a versão, integra o pedido de publicação, cria a etiqueta e inicia a distribuição. Siga o [procedimento](05.%20Go-Live/RELEASE.md).

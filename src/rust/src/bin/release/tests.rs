@@ -418,7 +418,10 @@ fn workflow_publishes_only_verified_tag() {
             && !text.contains("github.ref }}")
     );
     assert!(
-        verify.contains("--bin release -- check-tag \"$TAG\"")
+        verify.contains(
+            "cargo +stable build --locked --manifest-path src/rust/Cargo.toml --bin release"
+        ) && verify.contains("src/rust/target/debug/release check-tag \"$TAG\"")
+            && verify.contains("path: src/rust/target/debug/release")
             && verify.contains("[[ \"$TAG\" =~ ^v[0-9]+")
             && !verify.contains("grep -E")
     );
@@ -439,4 +442,48 @@ fn workflow_publishes_only_verified_tag() {
             && scan.contains("commit_sha")
             && scan.contains("--validate-sbom")
     );
+}
+
+#[test]
+fn workflows_pin_actions_and_never_persist_checkout_credentials() {
+    for entry in std::fs::read_dir(root().join(".github/workflows")).unwrap() {
+        let path = entry.unwrap().path();
+        if !matches!(
+            path.extension().and_then(|ext| ext.to_str()),
+            Some("yml" | "yaml")
+        ) {
+            continue;
+        }
+        let text = read_text(&path).unwrap();
+        for line in text.lines() {
+            let Some(reference) = line
+                .trim_start()
+                .trim_start_matches("- ")
+                .strip_prefix("uses: ")
+            else {
+                continue;
+            };
+            let reference = reference.split_whitespace().next().unwrap();
+            if let Some(local) = reference.strip_prefix("$/") {
+                assert!(root().join(local).is_file(), "{reference}");
+            } else {
+                let (_, sha) = reference.split_once('@').expect("pin external actions");
+                assert!(
+                    sha.len() == 40 && sha.bytes().all(|c| c.is_ascii_hexdigit()),
+                    "{reference}"
+                );
+            }
+        }
+        for checkout in text.split("uses: actions/checkout@").skip(1) {
+            assert!(
+                checkout
+                    .split("\n      - ")
+                    .next()
+                    .unwrap()
+                    .contains("persist-credentials: false"),
+                "{}",
+                path.display()
+            );
+        }
+    }
 }

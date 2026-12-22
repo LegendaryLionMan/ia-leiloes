@@ -4,6 +4,10 @@ As secções de versão são escritas pelo fluxo *Release on merge* depois de ca
 
 ## [Unreleased]
 
+- Fixar as revisões das ações externas, limitar as credenciais ao envio e analisar Rust, JavaScript e GitHub Actions com CodeQL.
+- Bloquear a publicação se o zizmor falhar, indicar o ficheiro e a linha de cada ocorrência e atualizar o relatório de dependências.
+- Repetir pedidos ao INE em caso de falha transitória.
+
 ## 0.1.6 · 22 de dezembro de 2026
 
 - Substituir o programa alternativo, os testes e as ferramentas Python por Rust. O painel inclui WebAssembly para filtrar os imóveis e calcular preços e indicadores mesmo sem rede.

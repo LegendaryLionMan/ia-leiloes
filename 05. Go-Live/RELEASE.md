@@ -8,7 +8,7 @@ Integre por pedido de integração em `main`. Registe as alterações em `[Unrel
 2. Confirme a validação de segurança, as dependências Cargo e a compilação em Linux e Windows.
 3. Teste o executável Windows x64 fora da cópia de trabalho.
 4. Verifique que a demonstração autónoma contém apenas os 36 exemplos.
-5. Aguarde o resultado de `merge-ready`.
+5. Confira as análises de Rust, JavaScript e GitHub Actions no CodeQL. Aguarde o resultado de `merge-ready`.
 
 ## Automatização
 
