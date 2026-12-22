@@ -3,9 +3,15 @@
 As secções de versão são escritas pelo fluxo *Release on merge* depois de cada integração; a descrição da alteração vai no pedido de integração.
 
 ## [Unreleased]
+
+## 0.1.5 · 22 de dezembro de 2026
+
 - Acrescentar um executável Rust para Windows x64 com recolha, catálogo SQLite, painel e exportação HTML. Manter a alternativa Python e proteger a base durante a transição.
 - Marcar `test_html_autonomo` com `@pytest.mark.browser` para o filtro `-m "not browser"` em `release.yml`.
 - Upgrade to WebApp boilerplate `v1.1.10`: add `WRITING-GUIDE.md`, `VISUAL-GUIDE.md`, `GLOSSARY.md`, `tools/check_documentation.py` (blocking CI check + advisory review), updated `auto_release.py` / `security_gate.py` / `deps_check.py`, and tag-SHA pinned `release.yml`.
+
+### Pedidos de integração
+- Implementar o IA Leilões em Rust para Windows x64 (#15)
 
 ## 0.1.4 · 17 de dezembro de 2026
 
