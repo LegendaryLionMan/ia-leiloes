@@ -4,8 +4,13 @@ As secções de versão são escritas pelo fluxo *Release on merge* depois de ca
 
 ## [Unreleased]
 
+## 0.1.8 · 22 de dezembro de 2026
+
 - Atualizar base64 para 0.23.1, reqwest para 0.13.5, sha2 para 0.11.3, toml para 1.2.3, tungstenite para 0.30.0 e zip para 9.10.1.
 - Preservar as etiquetas HTTP e as somas SHA-256 com a nova versão de sha2. Verificar os ficheiros Rust da aplicação e do painel no ZIP antes de publicar.
+
+### Pedidos de integração
+- Atualizar as seis dependências Rust e preservar a compatibilidade das somas SHA-256 (#21)
 
 ## 0.1.7 · 22 de dezembro de 2026
 
