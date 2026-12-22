@@ -24,6 +24,6 @@ Every Mermaid diagram or structural illustration **must** sit next to a written 
 
 ## 3. Cross-Device & Zero-CDN Offline Rules
 
-- **Mobile (`360–767px`)**, **Tablet (`768–1023px`)**, and **Desktop 3-Pane (`>= 1024px / 1200px+`)**: maintain `0px` horizontal overflow and `>= 44×44 px` tap targets on primary interactive controls.
-- **Zero external CDNs in `site/` and `dist/`**: never load remote scripts, fonts, or stylesheets in offline HTML (`cli build` fails on external dependencies, and `projeto docs` rejects external asset tags in `site/*.html`).
+- Check mobile (`360–767px`), tablet (`768–1023px`) and desktop (`>= 1024px / 1200px+`, three panes). Avoid horizontal overflow. Primary controls need tap targets of at least 44 × 44 px.
+- Keep scripts, fonts and stylesheets local in `site/` and `dist/`. Check the offline HTML with `ia-leiloes build`. Run `projeto docs` to detect external assets in `site/*.html`.
 - **Accessible contrast & motion**: support `:root[data-theme="..."]` themes with zero-FOUC boot, `>= 4.5:1` text contrast, keyboard navigation, and `prefers-reduced-motion`.

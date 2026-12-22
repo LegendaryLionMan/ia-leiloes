@@ -6,3 +6,4 @@ Cargo.lock text eol=lf
 *.png binary
 *.js text eol=lf
 *.yml text eol=lf
+site/leaflet/** linguist-vendored

@@ -586,68 +586,104 @@ pub fn online(root: &Path, findings: &mut Vec<Value>) -> Result<()> {
             "Install cargo-audit and verify advisory database access.",
         ));
     }
-    if let Ok(output) = Command::new("zizmor")
+    // Findings are data. Only an execution error should cause a non-zero exit.
+    let output = Command::new("zizmor")
         .current_dir(root)
-        .args(["--format", "json", ".github/workflows"])
-        .output()
-    {
-        let Ok(items) = serde_json::from_slice::<Vec<Value>>(&output.stdout) else {
-            findings.push(finding(
-                "workflows.zizmor_failed",
-                "critical",
-                ".github/workflows",
-                None,
-                "Workflow scanner returned an invalid report.",
-                "Check the zizmor installation and scan inputs.",
-            ));
-            return Ok(());
-        };
-        if items.is_empty() && !output.status.success() {
-            findings.push(finding(
-                "workflows.zizmor_failed",
-                "critical",
-                ".github/workflows",
-                None,
-                "Workflow scanner did not complete successfully.",
-                "Fix the zizmor scan error.",
-            ));
-        }
-        for item in items {
-            let ident = as_str(&item, "ident");
-            let mut severity = as_str(&item["determinations"], "severity").to_lowercase();
-            if [
-                "unpinned-uses",
-                "artipacked",
-                "excessive-permissions",
-                "cache-poisoning",
-            ]
-            .contains(&ident)
-            {
-                severity = "medium".into();
-            }
-            if [
-                "template-injection",
-                "dangerous-triggers",
-                "impostor-commit",
-                "github-env",
-            ]
-            .contains(&ident)
-                && !["critical", "high"].contains(&severity.as_str())
-            {
-                severity = "high".into();
-            }
-            if !["critical", "high", "medium", "low"].contains(&severity.as_str()) {
-                severity = "medium".into();
-            }
-            findings.push(finding(
-                &format!("workflows.zizmor.{ident}"),
-                &severity,
-                ".github/workflows",
-                None,
-                "Workflow hardening finding.",
-                "Review zizmor's recommendation.",
-            ));
-        }
-    }
+        .args(["--no-exit-codes", "--format", "json", ".github/workflows"])
+        .output();
+    let report = output
+        .as_ref()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| o.stdout.as_slice());
+    workflow_report(report, findings);
     Ok(())
+}
+
+fn workflow_report(report: Option<&[u8]>, findings: &mut Vec<Value>) {
+    let items = report.and_then(|bytes| serde_json::from_slice::<Vec<Value>>(bytes).ok());
+    let Some(items) = items.filter(|items| items.iter().all(|v| !as_str(v, "ident").is_empty()))
+    else {
+        findings.push(finding(
+            "workflows.zizmor_failed",
+            "critical",
+            ".github/workflows",
+            None,
+            "Workflow scanner unavailable, failed or returned an invalid report.",
+            "Check the zizmor installation and scan inputs.",
+        ));
+        return;
+    };
+    for item in items {
+        let ident = as_str(&item, "ident");
+        let severity = as_str(&item["determinations"], "severity").to_lowercase();
+        let severity = match (ident, severity.as_str()) {
+            (_, "critical" | "high") => severity.as_str(),
+            ("template-injection" | "dangerous-triggers" | "impostor-commit" | "github-env", _) => {
+                "high"
+            }
+            ("unpinned-uses" | "artipacked" | "excessive-permissions" | "cache-poisoning", _) => {
+                "medium"
+            }
+            (_, "low") => "low",
+            _ => "medium",
+        };
+        // Never copy source snippets or annotations into the public security report.
+        let primary = item["locations"].as_array().and_then(|locations| {
+            locations
+                .iter()
+                .find(|l| l["symbolic"]["kind"] == "Primary")
+        });
+        let path = primary
+            .and_then(|l| l.pointer("/symbolic/key/Local/verbatim_path")?.as_str())
+            .unwrap_or(".github/workflows")
+            .replace('\\', "/");
+        let line = primary
+            .and_then(|l| l.pointer("/concrete/location/start_point/row")?.as_u64())
+            .and_then(|n| usize::try_from(n).ok())
+            .and_then(|n| n.checked_add(1));
+        findings.push(finding(
+            &format!("workflows.zizmor.{ident}"),
+            severity,
+            &path,
+            line,
+            "Workflow hardening finding.",
+            "Review zizmor's recommendation.",
+        ));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scanner_failure_is_critical_and_distinct_from_a_clean_scan() {
+        for report in [None, Some(b"invalid".as_slice()), Some(b"[{}]".as_slice())] {
+            let mut rows = vec![];
+            workflow_report(report, &mut rows);
+            assert_eq!(rows[0]["rule"], "workflows.zizmor_failed");
+            assert_eq!(rows[0]["severity"], "critical");
+        }
+        let mut rows = vec![];
+        workflow_report(Some(b"[]"), &mut rows);
+        assert!(rows.is_empty());
+    }
+
+    #[test]
+    fn workflow_findings_keep_severity_and_primary_location_without_source() {
+        let report = json!([{
+            "ident": "artipacked", "determinations": {"severity":"High"},
+            "locations":[{"symbolic":{"kind":"Related"}}, {
+                "symbolic":{"kind":"Primary","key":{"Local":{"verbatim_path":".github/workflows\\test.yml"}}},
+                "concrete":{"location":{"start_point":{"row":11}}, "feature":"PRIVATE_SAMPLE"}
+            }]
+        }]);
+        let mut rows = vec![];
+        workflow_report(Some(report.to_string().as_bytes()), &mut rows);
+        assert_eq!(rows[0]["severity"], "high");
+        assert_eq!(rows[0]["path"], ".github/workflows/test.yml");
+        assert_eq!(rows[0]["line"], 12);
+        assert!(!rows[0].to_string().contains("PRIVATE_SAMPLE"));
+    }
 }
