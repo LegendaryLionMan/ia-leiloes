@@ -1,7 +1,7 @@
 name: Release on merge
 
-# Managed by the LegendaryLionMan WebApp Boilerplate: identical in every repository built
-# from it. Project details (version files, CHANGELOG format, checks, publish workflows)
+# Rust adaptation of the LegendaryLionMan WebApp Boilerplate release workflow.
+# Project details (version files, CHANGELOG format, checks, publish workflows)
 # live in tools/release.json.
 #
 # Every pull request merged into the default branch publishes a release:
@@ -51,12 +51,11 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
+      - run: rustup toolchain install stable --profile minimal
+      - run: rustup target add wasm32-unknown-unknown --toolchain stable
       - name: Install what the version bump needs
         run: |
-          setup="$(python tools/auto_release.py get setup)"
+          setup="$(cargo run --quiet --locked --manifest-path src/rust/Cargo.toml --bin release -- get setup)"
           if [ -n "$setup" ]; then bash -c "$setup"; fi
       - name: Pick the version and update files
         id: plan
@@ -64,19 +63,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUMP: ${{ inputs.bump || 'auto' }}
         run: |
-          plan="$(python tools/auto_release.py prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
+          release_cmd() { cargo run --quiet --locked --manifest-path src/rust/Cargo.toml --bin release -- "$@"; }
+          plan="$(release_cmd prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
           echo "$plan"
-          echo "version=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["version"] or "")')" >> "$GITHUB_OUTPUT"
-          echo "pending=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["pending_tag"] or "")')" >> "$GITHUB_OUTPUT"
-          echo "pending_commit=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin).get("pending_commit") or "")')" >> "$GITHUB_OUTPUT"
-          echo "prefix=$(python tools/auto_release.py get tag_prefix)" >> "$GITHUB_OUTPUT"
+          version="$(echo "$plan" | release_cmd json version)"
+          pending="$(echo "$plan" | release_cmd json pending_tag)"
+          pending_commit="$(echo "$plan" | release_cmd json pending_commit)"
+          prefix="$(release_cmd get tag_prefix)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+          echo "pending_commit=$pending_commit" >> "$GITHUB_OUTPUT"
+          echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
       - name: Nothing to release
         if: steps.plan.outputs.version == '' && steps.plan.outputs.pending == ''
         run: echo "No pull requests merged since the last tag; no release."
       - name: Check the bumped files
         if: steps.plan.outputs.version != ''
         run: |
-          verify="$(python tools/auto_release.py get verify)"
+          verify="$(cargo run --quiet --locked --manifest-path src/rust/Cargo.toml --bin release -- get verify)"
           if [ -n "$verify" ]; then bash -c "$verify"; fi
       - name: Open the release pull request
         id: pr
@@ -92,10 +96,12 @@ jobs:
             echo "::warning::No RELEASE_TOKEN secret: GitHub will hold this release pull request's checks until the owner approves them."
           fi
           branch="release/$PREFIX$VERSION"
+          release_cmd() { cargo run --quiet --locked --manifest-path src/rust/Cargo.toml --bin release -- "$@"; }
           # Close only workflow-owned release PRs belonging to this repository.
-          for old in $(gh pr list --repo "$GITHUB_REPOSITORY" --state open \
+          old_prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open \
             --json number,headRefName,isCrossRepository,body,title \
-            --jq '.[] | select(.isCrossRepository == false and (.headRefName | startswith("release/")) and ((.body | contains("<!-- auto-release-workflow -->")) or (.title | test("^release: v?[0-9]+\\.[0-9]+\\.[0-9]+$")))) | .number'); do
+            | release_cmd owned-open)"
+          for old in $old_prs; do
             gh pr close "$old" --repo "$GITHUB_REPOSITORY" --delete-branch --comment "Superseded by a newer run of the release workflow."
           done
           git config user.name "github-actions[bot]"
@@ -120,7 +126,8 @@ jobs:
           fi
           gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$branch" --title "release: $PREFIX$VERSION" \
             --body $'Automated release of '"$PREFIX$VERSION"$' (see the CHANGELOG). The workflow merges it once the required checks pass and then tags it.\n\n<!-- auto-release-workflow -->'
-          echo "number=$(gh pr view "$branch" --repo "$GITHUB_REPOSITORY" --json number --jq .number)" >> "$GITHUB_OUTPUT"
+          number="$(gh pr view "$branch" --repo "$GITHUB_REPOSITORY" --json number | release_cmd json number)"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
       - name: Merge or replan the release pull request
         id: merge
@@ -135,6 +142,7 @@ jobs:
           BASE: ${{ github.event.repository.default_branch }}
           BUMP: ${{ inputs.bump || 'auto' }}
         run: |
+          release_cmd() { cargo run --quiet --locked --manifest-path src/rust/Cargo.toml --bin release -- "$@"; }
           sleep 30
           cur_number="$NUMBER"
           cur_branch="$BRANCH"
@@ -142,7 +150,7 @@ jobs:
           cur_pending=""
           cur_pending_commit=""
           for attempt in $(seq 1 100); do
-            status="$(gh pr view "$cur_number" --repo "$GITHUB_REPOSITORY" --json state,mergeStateStatus --jq '.state + " " + .mergeStateStatus')"
+            status="$(gh pr view "$cur_number" --repo "$GITHUB_REPOSITORY" --json state,mergeStateStatus | release_cmd pr-status)"
             case "$status" in
               MERGED*) break ;;
               CLOSED*) echo "Release pull request #$cur_number was closed without merging; run the workflow again." >&2; exit 1 ;;
@@ -150,10 +158,10 @@ jobs:
                 echo "Base branch moved while #$cur_number was open ($status); replanning on latest origin/$BASE."
                 git fetch origin "$BASE" --tags
                 git checkout --detach "origin/$BASE"
-                plan="$(python tools/auto_release.py prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
-                new_ver="$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["version"] or "")')"
-                pending_replan="$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["pending_tag"] or "")')"
-                pending_replan_sha="$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin).get("pending_commit") or "")')"
+                plan="$(release_cmd prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
+                new_ver="$(echo "$plan" | release_cmd json version)"
+                pending_replan="$(echo "$plan" | release_cmd json pending_tag)"
+                pending_replan_sha="$(echo "$plan" | release_cmd json pending_commit)"
                 if [ -n "$pending_replan" ] || [ -z "$new_ver" ]; then
                   gh pr close "$cur_number" --repo "$GITHUB_REPOSITORY" --delete-branch --comment "Closed after base branch moved; re-evaluating pending release."
                   cur_number=""
@@ -162,7 +170,7 @@ jobs:
                   cur_pending_commit="$pending_replan_sha"
                   break
                 fi
-                verify="$(python tools/auto_release.py get verify)"
+                verify="$(release_cmd get verify)"
                 if [ -n "$verify" ]; then bash -c "$verify"; fi
                 new_branch="release/$PREFIX$new_ver"
                 git fetch origin "$cur_branch"
@@ -177,7 +185,7 @@ jobs:
                     --body $'Automated release of '"$PREFIX$new_ver"$' (see the CHANGELOG). The workflow merges it once the required checks pass and then tags it.\n\n<!-- auto-release-workflow -->'
                   cur_branch="$new_branch"
                   cur_version="$new_ver"
-                  cur_number="$(gh pr view "$cur_branch" --repo "$GITHUB_REPOSITORY" --json number --jq .number)"
+                  cur_number="$(gh pr view "$cur_branch" --repo "$GITHUB_REPOSITORY" --json number | release_cmd json number)"
                 else
                   git checkout -B "$cur_branch"
                   git add -A
@@ -203,7 +211,7 @@ jobs:
             fi
             sleep 20
           done
-          if [ -n "$cur_number" ] && [ "$(gh pr view "$cur_number" --repo "$GITHUB_REPOSITORY" --json state --jq .state)" != "MERGED" ]; then
+          if [ -n "$cur_number" ] && [ "$(gh pr view "$cur_number" --repo "$GITHUB_REPOSITORY" --json state | release_cmd json state)" != "MERGED" ]; then
             echo "Release pull request #$cur_number was not merged in time (checks pending, or held because RELEASE_TOKEN is missing):" >&2
             gh pr checks "$cur_number" --repo "$GITHUB_REPOSITORY" --required >&2 || true
             exit 1
@@ -220,13 +228,14 @@ jobs:
           NUMBER: ${{ steps.merge.outputs.number }}
           PENDING_COMMIT: ${{ steps.merge.outputs.pending_commit || steps.plan.outputs.pending_commit }}
         run: |
+          release_cmd() { cargo run --quiet --locked --manifest-path src/rust/Cargo.toml --bin release -- "$@"; }
           git fetch origin --tags
           if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
             echo "Tag $TAG already exists."
             exit 0
           fi
           if [ -n "$NUMBER" ]; then
-            target="$(gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json mergeCommit --jq .mergeCommit.oid)"
+            target="$(gh pr view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json mergeCommit | release_cmd json mergeCommit.oid)"
           elif [ -n "$PENDING_COMMIT" ]; then
             target="$PENDING_COMMIT"
           else
@@ -241,11 +250,12 @@ jobs:
           TAG: ${{ steps.plan.outputs.prefix }}${{ steps.merge.outputs.version || steps.merge.outputs.pending || steps.plan.outputs.pending }}
           BASE: ${{ github.event.repository.default_branch }}
         run: |
+          release_cmd() { cargo run --quiet --locked --manifest-path src/rust/Cargo.toml --bin release -- "$@"; }
           # Tags pushed with GITHUB_TOKEN start no workflows: start each publish workflow here.
-          python tools/auto_release.py get publish | while read -r wf ref; do
+          release_cmd get publish | while read -r wf ref; do
             if [ "$ref" = "tag" ]; then gh workflow run "$wf" --ref "$TAG"; else gh workflow run "$wf" --ref "$BASE"; fi
           done
-          if [ -z "$(python tools/auto_release.py get publish)" ]; then
-            python tools/auto_release.py notes "$TAG" > notes.md
+          if [ -z "$(release_cmd get publish)" ]; then
+            release_cmd notes "$TAG" > notes.md
             gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
           fi

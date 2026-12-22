@@ -1,4 +1,15 @@
 'use strict';
+const motor = new WebAssembly.Instance(
+  new WebAssembly.Module(new Uint8Array([/* PAINEL_WASM */])),
+).exports;
+const utf8 = new TextEncoder();
+function enviarTexto(...partes) {
+  const dados = utf8.encode(partes.map((s) => s.replaceAll('\0', ' ')).join('\0'));
+  const inicio = motor.entrada(dados.length);
+  new Uint8Array(motor.memory.buffer, inicio, dados.length).set(dados);
+}
+const valor = (n) => (Number.isFinite(n) ? n : NaN);
+const opcional = (n) => (Number.isFinite(n) ? n : null);
 const el = (id) => document.getElementById(id);
 const ficheiro = location.protocol === 'file:';
 const consulta = () => (ficheiro ? location.hash.slice(1) : location.search);
@@ -82,12 +93,10 @@ function atualizarTexto(no, valor) {
   if (no.textContent !== String(valor)) no.textContent = valor;
 }
 function preco(i) {
-  return i.valorMinimo > 0 ? Math.max(i.valorMinimo, i.lanceAtual || 0) : null;
+  return opcional(motor.preco(valor(i.valorMinimo), valor(i.lanceAtual)));
 }
 function reducao(i) {
-  return i.valorBase > 0 && Number.isFinite(i.valorMinimo)
-    ? 100 * (1 - i.valorMinimo / i.valorBase)
-    : null;
+  return opcional(motor.reducao(valor(i.valorMinimo), valor(i.valorBase)));
 }
 function data(s) {
   return s ? s.slice(0, 10).split('-').reverse().join('/') : '—';
@@ -98,7 +107,7 @@ function modalidade(i) {
   );
 }
 function porMetro(i) {
-  return i.area > 0 && preco(i) != null ? preco(i) / i.area : null;
+  return opcional(motor.metro(valor(i.valorMinimo), valor(i.lanceAtual), valor(i.area)));
 }
 const colunas = {
   titulo: ['Imóvel', (i) => i.titulo],
@@ -249,38 +258,26 @@ function mostrar(preservar = false) {
   // Ao escrever, filtrar a última ordenação completa mantém os empates e os valores em falta.
   const ordenados =
     catalogoOrdenado?.ordem === ordem && catalogoOrdenado.sentido === sentido;
-  candidatos = (ordenados ? catalogoOrdenado.lotes : lotes).filter(
-    (i) =>
-      (!filtrarMercado || Number.isFinite(i.mercado?.desvio)) &&
-      (!apenasFavoritos || favoritos.has(i.referencia)) &&
-      (!q || i.pesquisa.includes(q)) &&
-      (limite === null ||
-        (Number.isFinite(i.valorMinimo) && i.valorMinimo <= limite)),
-  );
-  itens = candidatos.filter(
-    (i) =>
-      (!distrito || i.distrito === distrito) &&
-      (!concelho || i.concelho === concelho),
-  );
+  enviarTexto(distrito, concelho, q);
+  motor.pesquisar(valor(limite), filtrarMercado, apenasFavoritos);
+  candidatos = [];
+  itens = [];
+  for (const i of ordenados ? catalogoOrdenado.lotes : lotes) {
+    const grupo = motor.selecionar(i.indice, favoritos.has(i.referencia));
+    if (grupo) candidatos.push(i);
+    if (grupo === 2) itens.push(i);
+  }
   if (!el('atlas').hidden) atualizarMapa(candidatos);
   if (!ordenados) ordenar();
   pagina = Math.min(pagina, Math.max(0, Math.ceil(itens.length / 25) - 1));
-  const minimos = itens
-    .map((i) => i.valorMinimo)
-    .filter(Number.isFinite)
-    .sort((a, b) => a - b);
-  const m = Math.floor(minimos.length / 2);
-  const med = minimos.length
-    ? (minimos[m] + minimos[Math.floor((minimos.length - 1) / 2)]) / 2
-    : null;
   const kpis = [
     ['Imóveis na seleção', itens.length],
     [
       'Com referência de mercado',
-      itens.filter((i) => Number.isFinite(i.mercado?.desvio)).length,
+      motor.comparaveis(),
     ],
-    ['Menor valor mínimo', euros(minimos[0])],
-    ['Mediana dos mínimos', euros(med)],
+    ['Menor valor mínimo', euros(motor.menor())],
+    ['Mediana dos mínimos', euros(motor.mediana())],
   ];
   for (const [idx, [nome, valor]] of kpis.entries()) {
     let bloco = el('indicadores').children[idx];
@@ -304,16 +301,13 @@ function ordenar() {
   itens.sort((a, b) => {
     const x = obter(a),
       y = obter(b);
-    if (x == null && y != null) return 1;
-    if (y == null && x != null) return -1;
-    const cmp =
-      typeof x === 'number' && typeof y === 'number'
-        ? x - y
-        : colacao.compare(x ?? '', y ?? '');
-    return (
-      (sentido === 'asc' ? cmp : -cmp) ||
-      a.referencia.localeCompare(b.referencia)
-    );
+    const desc = sentido === 'desc';
+    const cmp = direitas.has(ordem)
+      ? motor.ordenar(valor(x), valor(y), desc)
+      : x == null || y == null
+        ? Number(x == null) - Number(y == null)
+        : colacao.compare(x, y) * (desc ? -1 : 1);
+    return cmp || a.referencia.localeCompare(b.referencia);
   });
   if (itens.length === lotes.length)
     catalogoOrdenado = { ordem, sentido, lotes: itens };
@@ -636,7 +630,7 @@ async function iniciar() {
   for (const i of lotes) {
     i.distrito = normal(i.moradaDistrito);
     i.concelho = normal(i.moradaConcelho);
-    i.pesquisa = normal(
+    const pesquisa = normal(
       [
         i.titulo,
         i.referencia,
@@ -647,6 +641,8 @@ async function iniciar() {
         i.tipologia,
       ].join(' '),
     );
+    enviarTexto(i.distrito, i.concelho, pesquisa);
+    i.indice = motor.inserir(valor(i.valorMinimo), Number.isFinite(i.mercado?.desvio));
   }
   el('aviso-demo').hidden = !dados.demonstracao;
   el('estado').textContent = dados.demonstracao

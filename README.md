@@ -6,14 +6,14 @@
   <a href="https://github.com/LegendaryLionMan/ia-leiloes/releases/latest"><img src="https://img.shields.io/github/v/release/LegendaryLionMan/ia-leiloes?label=vers%C3%A3o&color=176047" alt="Última versão"></a>
   <a href="https://github.com/LegendaryLionMan/ia-leiloes/actions/workflows/verify.yml"><img src="https://github.com/LegendaryLionMan/ia-leiloes/actions/workflows/verify.yml/badge.svg" alt="Verificar projeto"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-176047" alt="Licença MIT"></a>
-  <img src="https://img.shields.io/badge/Python-3.11%2B-24597a" alt="Python 3.11 ou superior">
+  <img src="https://img.shields.io/badge/Rust-WebAssembly-24597a" alt="Rust e WebAssembly">
 </p>
 
 <p align="center"><a href="https://legendarylionman.github.io/ia-leiloes/"><b>Experimentar no navegador</b></a> · <a href="https://github.com/LegendaryLionMan/ia-leiloes/releases/latest"><b>Descarregar a aplicação</b></a> · <a href="https://github.com/LegendaryLionMan/ia-leiloes/discussions">Discussões</a> · <a href="https://github.com/LegendaryLionMan/ia-leiloes/issues/new/choose">Comunicar um problema</a></p>
 
 Painel em português europeu para descobrir imóveis em venda pública, comparar zonas e investigar o preço de cada anúncio. A tabela, o mapa e os indicadores respondem aos mesmos filtros. Cada ficha inclui a referência e a ligação ao anúncio oficial do e-Leilões.
 
-**Anúncios reais** — No Windows x64, use o executável descrito no arranque rápido. Para usar Python, descarregue o ZIP da [versão v0.1.5](https://github.com/LegendaryLionMan/ia-leiloes/releases/tag/v0.1.5) e siga o arranque rápido. A [demonstração](https://legendarylionman.github.io/ia-leiloes/) e o HTML disponível na mesma versão usam 36 anúncios fictícios para explorar a aplicação sem instalar Python.
+**Anúncios reais** — No Windows x64, use o executável descrito no arranque rápido. Consulte os ficheiros da [versão v0.1.5](https://github.com/LegendaryLionMan/ia-leiloes/releases/tag/v0.1.5) e siga o arranque rápido. A [demonstração](https://legendarylionman.github.io/ia-leiloes/) e o HTML disponível na mesma versão usam 36 anúncios fictícios para explorar a aplicação sem instalação.
 
 ![Análise de mercado em Faro na aplicação local](qa_screenshots/painel-faro.png)
 
@@ -40,27 +40,19 @@ Para atualizar os anúncios ou criar uma demonstração com dados fictícios, ex
 .\ia-leiloes.exe build --out demo.html
 ```
 
-Para compilar a partir do código fonte, execute `cargo build --release --locked --manifest-path src/rust/Cargo.toml`. O executável fica em `src/rust/target/release/`.
+### Compilar a partir do código fonte
 
-### Alternativa em Python
-
-Extraia o ZIP numa pasta ou obtenha o código com Git.
+Instale Rust estável e execute na raiz da cópia de trabalho.
 
 ```sh
-git clone https://github.com/LegendaryLionMan/ia-leiloes.git
-cd ia-leiloes
+rustup target add wasm32-unknown-unknown
+cargo build --release --locked --manifest-path src/rust/Cargo.toml --bins
 ```
 
-Na pasta do projeto, execute os seguintes comandos com Python 3.11 ou superior.
+O programa fica em `src/rust/target/release/`. Em Windows, execute `.\ia-leiloes.exe servir` nessa pasta e abra o [painel local](http://127.0.0.1:8765). Em Linux use `./ia-leiloes servir`. O comando `recolher` atualiza os dados.
 
-```sh
-python servidor.py recolher
-python servidor.py servir
-```
-
-Abra o [painel local](http://127.0.0.1:8765). A primeira recolha requer Internet. Para atualizar, repita o comando de recolha e recarregue a página. A aplicação usa a biblioteca padrão de Python e serve apenas em 127.0.0.1.
-
-Para consultar a sua recolha sem rede, execute `python servidor.py build --catalogo-local` e abra `dist/ia-leiloes-local.html`. Guarde esse ficheiro em privado. O comando `python servidor.py build` gera a demonstração sem recorrer à sua base.
+> [!WARNING]
+> `build --catalogo-local` inclui a sua recolha no HTML. Guarde o ficheiro em privado. O comando `build` sem essa opção gera os 36 exemplos.
 
 ## 🔎 Filtros e pesquisas
 
@@ -92,13 +84,13 @@ A análise cruza apartamentos e moradias com a mediana municipal das vendas resi
 
 A linha explica a falta de comparação para direitos parciais detetados, lotes conjuntos, áreas desconhecidas e combinações sem referência estatística. Convém confirmar a descrição oficial, incluindo ocupação e condições de venda. A identificação automática de expressões pode falhar.
 
-A série incluída é do 2.º trimestre de 2026 e abrange 56 concelhos. A designação «T6 ou superior» do e-Leilões pertence ao grupo T4 ou mais do INE. Execute `python tools/atualizar_ine.py` para obter o último período, ou indique uma resposta JSON oficial com `--ficheiro`. A origem, o período e os territórios ficam em `dados/medianas.json`. [Indicador 0012241 do INE](https://www.ine.pt/ine/json_indicador/pindica.jsp?op=2&varcd=0012241&lang=PT).
+A série incluída é do 2.º trimestre de 2026 e abrange 56 concelhos. A designação «T6 ou superior» do e-Leilões pertence ao grupo T4 ou mais do INE. Execute `src/rust/target/release/dados ine` para obter o último período, ou indique uma resposta JSON oficial com `--ficheiro`. A origem, o período e os territórios ficam em `dados/medianas.json`. [Indicador 0012241 do INE](https://www.ine.pt/ine/json_indicador/pindica.jsp?op=2&varcd=0012241&lang=PT).
 
 ## 💾 Dados e recuperação
 
 O coletor percorre a API do e-Leilões com até quatro pedidos em simultâneo e exclui vendas terminadas ou canceladas. Uma contagem incoerente ou referências repetidas interrompem a recolha e preservam a listagem anterior. Cada listagem completa acrescenta uma observação datada à base SQLite em `.tmp/catalogo.db`. As fichas são reutilizadas durante 24 horas. Uma falha ao renovar uma ficha mantém o anúncio visível e suspende o cálculo que depende dela. Para salvaguardar o histórico, copie a base quando a recolha estiver parada.
 
-O servidor comprime as respostas e reutiliza o catálogo preparado até haver alterações nos dados locais ou na série do INE. O navegador pede os polígonos apenas ao abrir o mapa. Para medir o tempo da API e das interações na sua máquina, execute `python tools/medir_painel.py` após a recolha e a instalação dos testes. Consulte as [medições e respetivos limites](03.%20Testing/TESTING.md).
+O servidor comprime as respostas e reutiliza o catálogo preparado até haver alterações nos dados locais ou na série do INE. O navegador pede os polígonos apenas ao abrir o mapa. Para medir o tempo da API e das interações na sua máquina, execute `src/rust/target/release/qa medir` após a recolha e a instalação do Chromium. Consulte as [medições e respetivos limites](03.%20Testing/TESTING.md).
 
 ## 🗂️ Organização do projeto
 
@@ -111,18 +103,18 @@ O servidor comprime as respostas e reutiliza o catálogo preparado até haver al
 | [04. Documentation](04.%20Documentation/USER_MANUAL.md) | Manual de utilização |
 | [05. Go-Live](05.%20Go-Live/RELEASE.md) | Versões, publicação e configuração do GitHub |
 
-A interface está em `site/`, o pacote em `src/ia_leiloes/`, os testes em `tests/` e a automação em `tools/`. Para trabalhar com Codex, Claude, Gemini ou Copilot, comece pelas [instruções de manutenção](AGENTS.md). Consulte o [guia de desenvolvimento](04.%20Documentation/DEVELOPMENT.md) e a [revisão dos dois modelos de origem](01.%20Planning/PROJECT-REVIEW.md).
+A interface está em `site/`, o pacote em `src/rust/`, os testes de integração em `src/rust/tests/` e as ferramentas em `src/rust/src/bin/`. Para trabalhar com Codex, Claude, Gemini ou Copilot, comece pelas [instruções de manutenção](AGENTS.md). Consulte o [guia de desenvolvimento](04.%20Documentation/DEVELOPMENT.md) e a [revisão dos dois modelos de origem](01.%20Planning/PROJECT-REVIEW.md).
 
 ## 🧪 Testes e dependências
 
+Na raiz do projeto, com o destino WebAssembly instalado, execute os testes Cargo e os cenários em Chrome, Edge ou Chromium.
+
 ```sh
-python -m pip install -e ".[dev]"
-python -m playwright install chromium
-python tools/project.py doctor --offline
-python tools/project.py verify
+cargo run --locked --manifest-path src/rust/Cargo.toml --bin projeto -- doctor --offline
+cargo run --locked --manifest-path src/rust/Cargo.toml --bin projeto -- verify
 ```
 
-Os testes de navegador abrangem telemóvel, tablet e computador. Leaflet está incluído com licença própria. Shapely é necessário apenas para regenerar os limites cartográficos.
+A aplicação, os testes e as ferramentas usam Rust. No navegador, WebAssembly filtra anúncios, calcula preços e indicadores e compara valores numéricos. O JavaScript liga os controlos, o armazenamento e o mapa Leaflet ao painel. O HTML autónomo inclui o módulo WebAssembly.
 
 ## 📦 Versões e próximos passos
 

@@ -1,16 +1,32 @@
 # Manutenção do IA Leilões
 
-Qualquer pessoa ou assistente começa pelo [README](README.md), [manifesto](project-status.json), [implementação](02.%20Implementation/README.md) e [política de estrutura](docs/STRUCTURE-POLICY.md). Use português europeu. Os documentos canónicos são este ficheiro e a política. Mantenha as referências de Claude, Gemini e Copilot curtas.
+Leia o [README](README.md), o [manifesto](project-status.json), a [implementação](02.%20Implementation/README.md), a [política de estrutura](docs/STRUCTURE-POLICY.md) e a fase ativa. Use português europeu. Em diagnóstico, reveja o [registo de problemas](03.%20Testing/BUG_REPORT.md). Consulte as [competências](04.%20Documentation/SKILLS.md) e os guias de redação, imagem e terminologia.
 
-1. Execute `python tools/project.py status` e `python tools/project.py doctor`. Use `--offline` em integração contínua ou sem rede. Reveja a fase ativa e [os problemas registados](03.%20Testing/BUG_REPORT.md) ao investigar falhas.
-2. Verifique `python tools/project.py lock --status`. Use um ramo atualizado de `origin/main` para cada alteração e associe os requisitos relevantes. Ative a proteção local com `python tools/project.py hooks`. Integre por pedido de integração com `merge-ready` aprovado.
-3. Preserve a fonte, a data, os valores desconhecidos e o limite de rede 127.0.0.1. No coletor, valide mais de cinco páginas e várias regiões. Na tabela, verifique ordenação antes da paginação, teclado na última linha, fotografias remotas, motivo de exclusão e reposição pelo endereço. Confira unidade, geografia e período do INE. No mapa, teste continente → distrito → concelho e zonas sem dados.
-4. Mantenha o catálogo local fora das demonstrações públicas. Compare desempenho sobre a mesma recolha, separando o primeiro pedido dos seguintes. Verifique a revalidação da API e o carregamento do mapa a pedido.
-5. Atualize README, histórico, documentos das fases, regras e competências na mesma alteração. Mantenha `.agents/skills` e `.github/skills` idênticas byte a byte. Use o [inventário](04.%20Documentation/SKILLS.md) para escolher a competência.
-6. Siga [WRITING-GUIDE.md](04.%20Documentation/WRITING-GUIDE.md), [VISUAL-GUIDE.md](04.%20Documentation/VISUAL-GUIDE.md) e [GLOSSARY.md](04.%20Documentation/GLOSSARY.md) ao redigir manuais, documentos ou interfaces. Coloque avisos explícitos antes de ações irreversíveis e mantenha equivalentes de texto para todas as imagens (`alt`), SVG (`aria-label`/`<title>`/`aria-hidden`) e diagramas Mermaid.
-7. Antes de cada commit, execute `python tools/check_documentation.py` (bloqueante; `--advisory` opcional para legibilidade), `python tools/project.py verify`, `python tools/security_audit.py` e `python tools/security_gate.py --profile webapp --offline --fail-on high`. Confirme 360, 768 e 1440 píxeis. Após alterações visuais, execute `python tools/qa_capture.py` e reveja as imagens. Regenere o cabeçalho com `python tools/render_branding.py` quando mudar a marca ou a versão.
-8. Cada pedido de integração aceite em `main` publica uma versão: menos de 5 pedidos na versão → incremento do último número (`v0.1.0` → `v0.1.1`), 5 ou mais → incremento do número do meio (`v0.1.4` → `v0.2.0`); o primeiro número só muda com aprovação do responsável (Actions → *Release on merge* → Run workflow → `bump: major`). Num pedido de integração nunca altere a versão, nem crie etiquetas ou versões no GitHub: descreva a alteração no histórico sob `## [Unreleased]`. O fluxo `.github/workflows/auto-release.yml` e `tools/auto_release.py` (do WebApp Boilerplate), configurados em `tools/release.json`, atualizam `project-status.json`, `pyproject.toml`, `src/ia_leiloes/__init__.py`, `tools/branding.json`, `site/index.html` e o README, acrescentam ao histórico a secção `## X.Y.Z · data` com a lista de pedidos, abrem e integram o pedido `release: vX.Y.Z` depois de `merge-ready`, criam a etiqueta e iniciam [Publicar versão](.github/workflows/release.yml) e Pages. O passo *Só o fluxo de publicação altera a versão* rejeita qualquer pedido que altere a versão, seja qual for o assistente ou a pessoa. Siga o [procedimento de publicação](05.%20Go-Live/RELEASE.md).
+## Começar
 
-## Verificação de Rust
+Instale Rust estável e execute `rustup target add wasm32-unknown-unknown`. Use Chrome, Edge ou Chromium nos testes. Execute os comandos seguintes a partir de `src/rust/`. Em CI ou sem rede acrescente `--offline` a `status` e `doctor`.
 
-Em `src/rust/`, execute `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` e `cargo test --locked`. Compile em modo release e defina `IA_LEILOES_BIN` para testar a interface com o executável. Mantenha a recolha pessoal fora da demonstração pública.
+```sh
+cargo run --locked --bin projeto -- status
+cargo run --locked --bin projeto -- doctor
+cargo run --locked --bin projeto -- lock --status
+cargo run --locked --bin projeto -- hooks
+```
+
+Parta de `origin/main` atualizado. Associe requisitos e trabalhe num ramo próprio. Preserve fonte, data, valores desconhecidos e o endereço `127.0.0.1`. Valide mais de cinco páginas e várias regiões. Confira a geografia, unidade e período do INE. Teste o mapa, as zonas sem dados, a ordenação antes da paginação, o teclado na última linha, as fotografias e o motivo de exclusão. Verifique a reposição da vista pelo endereço e a revalidação da API. Separe as medições da fonte, do primeiro pedido e dos seguintes.
+
+## Verificar antes do commit
+
+```sh
+cargo fmt -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo run --locked --bin projeto -- docs
+cargo run --locked --bin security -- --offline --fail-on high
+cargo run --locked --bin projeto -- verify
+```
+
+A verificação inclui o controlo de credenciais, a estrutura, os testes Cargo, os exemplos públicos e o navegador a 360, 768 e 1440 píxeis. Preserve o catálogo pessoal fora do Git. Após alterações visuais, execute `cargo run --locked --bin qa -- capture` e reveja as imagens. Use `qa banner` ao alterar a marca. Atualize os guias, o histórico, as fases e ambas as cópias das competências. Mantenha os apontadores dos outros assistentes curtos.
+
+## Publicar
+
+Registe alterações em `[Unreleased]`. Aguarde `merge-ready` e integre por pedido de integração. O fluxo [Release on merge](.github/workflows/auto-release.yml) utiliza [release](src/rust/src/bin/release.rs) e [release.json](tools/release.json) para versionar o pacote Cargo e os recursos. Apenas o fluxo atualiza a versão, integra o pedido de publicação, cria a etiqueta e inicia a distribuição. Siga o [procedimento](05.%20Go-Live/RELEASE.md).

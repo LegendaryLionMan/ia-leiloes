@@ -1,6 +1,8 @@
 # Plano de evolução
 
-## Migração para Rust
+## Primeira fase da migração, concluída em v0.1.5
+
+Esta secção conserva o plano da primeira fase para comparação. Para o trabalho atual consulte a [segunda fase](#segunda-fase-da-migração-rust-01) e o [guia de desenvolvimento](../04.%20Documentation/DEVELOPMENT.md).
 
 **Objetivo.** Distribuir o IA Leilões num executável que funcione em Windows sem instalar Python. Usar a versão 0.1.4 (`50ba4b1`) como referência durante a migração. A primeira entrega serve o painel a partir de uma cópia do catálogo, em modo de leitura.
 
@@ -25,7 +27,7 @@ Na máquina de desenvolvimento, confirmar a disponibilidade de `rustc`, `cargo` 
 
 #### 1. Fixar a referência
 
-- Preparar casos sintéticos com os testes de [catálogo](../tests/test_catalogo.py) e [análise](../tests/test_analise.py).
+- Preparar casos sintéticos com os testes de [catálogo](../src/rust/tests/catalogo.rs) e [análise](../src/rust/src/analise.rs).
 - Incluir uma base vazia, duas recolhas sucessivas, fichas expiradas e valores desconhecidos.
 - Executar os dois programas com os mesmos dados e o mesmo instante de referência.
 - Comparar o JSON interpretado por referência, incluindo a ordem das listas e os motivos de exclusão.
@@ -73,8 +75,8 @@ Na máquina de desenvolvimento, confirmar a disponibilidade de `rustc`, `cargo` 
 
 ### Decisão de transição
 
-- **Interface.** Adaptar os [testes do painel](../tests/test_interface.py) e da [exportação](../tests/test_cli_and_bundler.py) para escolher o programa em teste. Testar também a API real de cada programa, sem substituir a resposta no navegador. A 360, 768 e 1440 píxeis, verificar teclado, ordenação antes da paginação, favoritos, filtros pelo endereço e mapa a pedido com 18 distritos e 278 concelhos.
-- **Desempenho (DES-01).** Adaptar [a medição](../tools/medir_painel.py) para aceitar o endereço de cada servidor. Medir a compilação otimizada de Rust e o Python na mesma máquina e sobre a mesma recolha. Separar o primeiro pedido, a mediana dos seguintes, a memória e o tempo da fonte externa. Registar também os resultados abaixo da meta de 3× em [TESTING.md](../03.%20Testing/TESTING.md).
+- **Interface.** Adaptar os [testes do painel](../src/rust/src/bin/qa/scenarios.rs) e da [exportação](../src/rust/tests/catalogo.rs) para escolher o programa em teste. Testar também a API real de cada programa, sem substituir a resposta no navegador. A 360, 768 e 1440 píxeis, verificar teclado, ordenação antes da paginação, favoritos, filtros pelo endereço e mapa a pedido com 18 distritos e 278 concelhos.
+- **Desempenho (DES-01).** Adaptar [a medição](../src/rust/src/bin/qa/measure.rs) para aceitar o endereço de cada servidor. Medir a compilação otimizada de Rust e o Python na mesma máquina e sobre a mesma recolha. Separar o primeiro pedido, a mediana dos seguintes, a memória e o tempo da fonte externa. Registar também os resultados abaixo da meta de 3× em [TESTING.md](../03.%20Testing/TESTING.md).
 - **Recuperação.** Antes da primeira escrita, criar uma cópia consistente com a API de cópia de segurança do SQLite. Ensaiar uma interrupção e reabrir a cópia no Python. Evitar escritas simultâneas dos dois programas. Se houver divergências, usar a versão Python com a base preservada e registar o caso em [BUG_REPORT.md](../03.%20Testing/BUG_REPORT.md).
 - **Aceitação.** Adotar Rust por omissão após confirmar a equivalência funcional, a recuperação e a distribuição sem Python. Manter o arranque atual disponível durante a transição. Avaliar os resultados de desempenho em conjunto com a facilidade de instalação.
 
@@ -93,6 +95,8 @@ A tabela de acompanhamento com ordenação nos cabeçalhos, fotografias remotas,
 
 DIST-01 separa a demonstração pública de uma recolha pessoal. DIST-02 distribui a aplicação em ZIP e em executável para Windows x64 e a demonstração em HTML. Rever esta divisão se a plataforma passar a ter um serviço alojado de atualização de anúncios. Consulte a [revisão](PROJECT-REVIEW.md) e as [ideias](IDEAS.md).
 
-## Estado da migração
+## Segunda fase da migração, RUST-01
 
-A recolha, a consulta e a exportação em Rust estão implementadas. A versão Python continua disponível para comparação e recuperação. A decisão de retirar esta alternativa depende dos resultados de desempenho, da recuperação e da validação do pacote publicado.
+A experiência transfere a manutenção, as verificações, a preparação de dados e a publicação para Rust. Os testes de integração leem o esquema SQLite anterior. A versão v0.1.5 preserva a implementação anterior para comparações históricas. Para recuperar uma base, trabalhe sempre sobre uma cópia.
+
+O painel aplica filtros e calcula indicadores em WebAssembly. A interface e a cartografia mantêm as ligações ao navegador em JavaScript. O módulo fica dentro do HTML para que a exportação continue a abrir sem rede. A aceitação exige a compilação, os testes de navegador, as verificações de segurança e o empacotamento sem Python. A meta de velocidade continua a ser avaliada separadamente.

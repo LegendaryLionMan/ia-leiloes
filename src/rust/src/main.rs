@@ -50,8 +50,8 @@ fn local() -> Result<PathBuf> {
 }
 
 fn dados(base: Option<PathBuf>, medianas: Option<PathBuf>) -> Result<Catalogo> {
-    let projeto = Path::new("src/ia_leiloes/paths.py").is_file()
-        && Path::new("project-status.json").is_file();
+    let projeto =
+        Path::new("src/rust/Cargo.toml").is_file() && Path::new("project-status.json").is_file();
     let base = match base {
         Some(p) => p,
         None => {

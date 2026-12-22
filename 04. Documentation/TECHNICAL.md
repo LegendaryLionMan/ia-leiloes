@@ -1,6 +1,6 @@
 # Arquitetura técnica
 
-O [mapa de módulos](../02.%20Implementation/MODULES.md) identifica os componentes. A interface usa HTML, CSS e JavaScript nativos. A aplicação local serve os ficheiros e as rotas `/api/catalogo` e `/api/zonas`. A primeira devolve a recolha mais recente, os detalhes disponíveis e os valores anteriores. A segunda fornece os nomes para filtrar sem carregar polígonos. Consulte a [implementação](../02.%20Implementation/README.md) para os critérios de atualização.
+O [mapa de módulos](../02.%20Implementation/MODULES.md) identifica os componentes. A interface usa HTML, CSS e JavaScript para os controlos e a cartografia. O módulo Rust `web/painel.rs` é compilado por `build.rs` para WebAssembly e incorporado em `app.js`. A entrada de texto usa UTF-8. Os valores numéricos em falta usam NaN na fronteira do módulo. A seleção distingue os candidatos do mapa dos resultados da tabela. A mediana usa seleção parcial. A aplicação local serve os ficheiros e as rotas `/api/catalogo` e `/api/zonas`. A primeira devolve a recolha mais recente, os detalhes disponíveis e os valores anteriores. A segunda fornece os nomes para filtrar sem carregar polígonos. Consulte a [implementação](../02.%20Implementation/README.md) para os critérios de atualização.
 
 ## Distribuição autónoma
 
@@ -12,6 +12,6 @@ O modo normal de construção não consulta a base. `--catalogo-local` incorpora
 
 O desvio percentual usa a mediana das vendas em €/m² por município e grupo de tipologia nos 12 meses do período do indicador 0012241. O preço usado é o maior entre o mínimo e o lance. O cálculo exige habitação, área positiva e territorialidade coerente. A identificação de direitos parciais é heurística.
 
-## Compatibilidade com Rust
+## Compatibilidade SQLite
 
-Os dois programas usam um bloqueio de ficheiro durante a recolha. O programa nativo cria uma cópia SQLite com o sufixo `.antes-rust.db` antes de alterar uma base existente. O servidor em 127.0.0.1 aceita pedidos condicionais com ETag e comprime as respostas com gzip. A cache tem em conta o ficheiro WAL e as medianas.
+O programa usa um bloqueio de ficheiro durante a recolha. O programa nativo cria uma cópia SQLite com o sufixo `.antes-rust.db` antes de alterar uma base existente. O servidor em 127.0.0.1 aceita pedidos condicionais com ETag e comprime as respostas com gzip. A cache tem em conta o ficheiro WAL e as medianas.

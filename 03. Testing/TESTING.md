@@ -1,14 +1,14 @@
 # Verificação
 
-Para DIST-01 e DIST-02, execute `python tools/project.py verify`. O conjunto inclui testes sem rede, isolamento entre HTML pessoal e demonstração, deteção de segredos sem reprodução de valores, galeria e coerência de versões. Execute `python tools/release_package.py v0.1.0` sobre o commit aprovado e confronte os anexos com as somas distribuídas.
+Para DIST-01 e DIST-02, execute `cargo run --locked --manifest-path src/rust/Cargo.toml --bin projeto -- verify`. O conjunto inclui testes sem rede, isolamento entre HTML pessoal e demonstração, deteção de segredos sem reprodução de valores, galeria e coerência de versões. Execute `src/rust/target/release/release package vX.Y.Z` sobre o commit aprovado e confronte os anexos com as somas distribuídas.
 
 ## Procedimento
 
-1. Executar `python tools/project.py verify` e `git diff --check`. O primeiro comando cria a pasta temporária isolada e executa a auditoria e o pytest.
-2. Rever as capturas em `.tmp/qa`. O Chromium testa as larguras de 360, 768 e 1440 píxeis, a navegação por teclado, a última linha, a paginação e a reposição da vista pelo endereço.
+1. Executar `cargo run --locked --manifest-path src/rust/Cargo.toml --bin projeto -- verify` e `git diff --check`. O primeiro comando cria a pasta temporária isolada e executa a auditoria e os testes Cargo e Chromium.
+2. Rever as capturas em `qa_screenshots/`. O Chromium testa as larguras de 360, 768 e 1440 píxeis, a navegação por teclado, a última linha, a paginação e a reposição da vista pelo endereço.
 3. Recolher o catálogo. Conferir referências de várias regiões, verificar a ligação pela linha e abrir uma ficha de cada modalidade. Inspecionar as imagens externas em rede e a navegação sem elas.
 4. Verificar a origem, a unidade €/m², os 12 meses, a tipologia e o território do INE. Conferir os motivos de exclusão e os concelhos homónimos.
-5. Executar `python tools/medir_painel.py` com o mesmo catálogo nas versões a comparar. Medir em separado a listagem da fonte externa e as fichas.
+5. Executar `src/rust/target/release/qa medir` com o mesmo catálogo nas versões a comparar. Medir em separado a listagem da fonte externa e as fichas.
 
 ## Resultados de 12 de dezembro de 2026
 
@@ -31,8 +31,27 @@ Depois do primeiro pedido, a mediana da API usa 20 de 22 pedidos locais. No Chro
 
 Dos 981 anúncios, 121 permitiram comparação, incluindo 13 dos 53 em Faro. Ficaram de fora 594 usos sem referência residencial, 164 combinações de município e tipologia sem mediana, 96 direitos parciais ou lotes conjuntos e seis áreas por confirmar. Estes totais referem-se à recolha testada.
 
-## Validação de Rust em Windows x64
+## Validação de Rust em Windows x64 na versão 0.1.5
 
-Passaram os dez testes nativos em modo release, a formatação e o Clippy com avisos tratados como erros. Num ensaio fora do projeto, o executável recolheu 1038 anúncios em cerca de 35 segundos. A duração inclui a rede e não mede a velocidade da API. Para comparar os servidores, usar a mesma base e executar `python tools/medir_painel.py --url URL --pid PID` para cada processo.
+Passaram os dez testes nativos em modo release, a formatação e o Clippy com avisos tratados como erros. Num ensaio fora do projeto, o executável recolheu 1038 anúncios em cerca de 35 segundos. A duração inclui a rede e não mede a velocidade da API. Para comparar os servidores, usar a mesma base e executar `src/rust/target/release/qa medir --url URL --pid PID` para cada processo.
 
 Os 96 testes do projeto passaram com o binário ativo. Os dois servidores devolveram os mesmos 1038 lotes e a mesma data de atualização. Em dois ensaios, o primeiro pedido demorou 29,95 e 46,42 ms em Python e 38,03 e 30,25 ms em Rust. As medianas seguintes foram 15,31 e 15,64 ms em Python e 15,22 e 15,64 ms em Rust. Ao medir diretamente o processo de cada servidor no segundo ensaio, a memória residente após abrir a tabela foi 30,45 MiB em Python e 21,03 MiB em Rust. Os resultados variam entre execuções e não demonstram uma aceleração de 3×.
+
+## Experiência sem Python, RUST-01
+
+No Windows x64, com o destino wasm32-unknown-unknown e as dependências já descarregadas, a compilação, a verificação de documentos, a auditoria local, os 49 testes Cargo e os sete cenários em Chromium passaram com Cargo sem rede e sem comandos Python no PATH. Os cenários cobrem o painel e a demonstração autónoma a 360, 768 e 1440 píxeis, além de uma exportação privada. O ensaio da cartografia processou os 18 distritos e os 278 concelhos. A auditoria Cargo com a base de avisos atualizada foi executada separadamente.
+
+### Medições no catálogo de 1038 imóveis
+
+Comparação entre o executável Windows distribuído em v0.1.5 e o executável experimental otimizado localmente. Ambos já usam um servidor Rust. Os dados das duas exportações privadas coincidiram. Cada coluna mostra a mediana de três execuções intercaladas do mesmo comando Rust de medição, na ordem experiência, versão, versão, experiência, experiência, versão.
+
+| Medida | v0.1.5 | Experiência |
+|---|---:|---:|
+| Primeiro pedido | 54,38 ms | 51,80 ms |
+| Pedidos seguintes | 3,03 ms | 2,86 ms |
+| Ordenação pelo mínimo | 8,10 ms | 8,55 ms |
+| Pesquisa | 9,35 ms | 9,10 ms |
+| Memória residente do servidor após abrir a tabela | 19,48 MiB | 21,08 MiB |
+| Resposta comprimida | 102 277 bytes | 105 989 bytes |
+
+Em PowerShell, na raiz, indique a mesma base em `IA_LEILOES_DB`, escolha cada executável em `IA_LEILOES_BIN` e execute `.\src\rust\target\release\qa.exe medir`. Cada ensaio faz 22 pedidos locais e calcula a mediana dos últimos 20. As interações usam os últimos 20 de 24 tempos no Chromium a 1440 × 950 píxeis. A memória exclui o navegador. O cliente HTTP e as condições de execução diferem dos ensaios históricos. As diferenças pequenas, a compilação distinta e a dispersão do primeiro pedido não sustentam uma conclusão de aceleração geral.

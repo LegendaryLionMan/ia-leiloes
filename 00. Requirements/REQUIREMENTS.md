@@ -9,3 +9,4 @@
 | DES-01 | Reduzir o tempo das tarefas frequentes | Medir cada interação na mesma recolha, com meta de 3×, publicando também os casos abaixo da meta. |
 | DIST-01 | Experimentar sem instalação | A demonstração abre o mapa sem rede e exclui a base pessoal. |
 | DIST-02 | Obter uma versão verificável | Cada release fornece ZIP, executável autónomo para Windows x64, HTML de demonstração e SHA-256. A versão coincide no manifesto, pacote, interface e guias. |
+| RUST-01 | Trabalhar sem Python | Compilar a aplicação, tratar os dados, verificar a interface e preparar os anexos com Rust. Incorporar o módulo WebAssembly no HTML para uso sem rede. |

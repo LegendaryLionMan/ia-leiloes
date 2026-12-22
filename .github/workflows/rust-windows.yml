@@ -19,7 +19,8 @@ jobs:
           ref: ${{ inputs.sha || github.sha }}
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
-      - run: cargo +stable build --manifest-path src/rust/Cargo.toml --release --locked
+      - run: rustup target add --toolchain stable wasm32-unknown-unknown
+      - run: cargo +stable build --manifest-path src/rust/Cargo.toml --release --locked --bin ia-leiloes
       - name: Validar executável autónomo fora do projeto
         shell: pwsh
         run: |

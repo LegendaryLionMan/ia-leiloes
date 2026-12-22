@@ -14,19 +14,6 @@ updates:
     labels:
       - dependencies
       - ci
-  - package-ecosystem: "pip"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 0
-    cooldown:
-      default-days: 5
-    groups:
-      python-dev:
-        patterns:
-          - "*"
-    labels:
-      - dependencies
   - package-ecosystem: "cargo"
     directory: "/src/rust"
     schedule:
@@ -34,5 +21,9 @@ updates:
     open-pull-requests-limit: 0
     cooldown:
       default-days: 5
+    groups:
+      rust:
+        patterns:
+          - "*"
     labels:
       - dependencies

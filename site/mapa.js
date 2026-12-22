@@ -101,9 +101,7 @@ function indicador(itens, metrica) {
   const precos = itens.filter((i) => i.valorMinimo != null);
   if (metrica === 'preco')
     return precos.length ? Math.min(...precos.map((i) => i.valorMinimo)) : null;
-  const reducoes = precos
-    .filter((i) => i.valorBase > 0)
-    .map((i) => 100 * (1 - i.valorMinimo / i.valorBase));
+  const reducoes = precos.map(reducao).filter(Number.isFinite);
   return reducoes.length ? Math.max(...reducoes) : null;
 }
 function atualizarMapa(candidatos) {
