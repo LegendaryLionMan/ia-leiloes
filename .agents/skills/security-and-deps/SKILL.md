@@ -7,3 +7,5 @@ A partir de `src/rust/` execute `cargo run --locked --bin security -- --offline 
 Use `cargo run --locked --bin deps-check -- --offline --markdown` para consultar a política Cargo. As atualizações automáticas permanecem desativadas por omissão. Consulte `tools/deps-policy.json` e o fluxo `deps-check.yml` antes de ativar pedidos automáticos.
 
 Confirme a matriz de Rust, JavaScript e GitHub Actions em `codeql.yml`. Execute `zizmor --offline .github/workflows` na raiz e confirme a auditoria com rede antes de publicar. A falta de um analisador bloqueia a publicação.
+
+Após uma atualização, confronte `cargo tree --locked --depth 1` com o inventário CycloneDX. Repita `deps-check --markdown` com rede e confirme a versão de cada dependência alterada.

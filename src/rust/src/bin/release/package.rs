@@ -33,9 +33,15 @@ fn validate_archive(path: &Path, prefix: &str) -> Result<()> {
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
         let name = file.name()?.into_owned();
+        let lower = name.to_ascii_lowercase();
         ensure!(
             name.starts_with(prefix)
                 && file.enclosed_name().is_some()
+                && !name.contains('\\')
+                && !name.split('/').any(|part| part == "..")
+                && ![".py", ".pyw", ".pyi", ".pyc", ".pyo", "/pyproject.toml"]
+                    .iter()
+                    .any(|suffix| lower.ends_with(suffix))
                 && !name.contains("/.tmp/")
                 && !name.contains("/target/")
                 && ![".db", ".db-shm", ".db-wal", ".sqlite", ".sqlite3", ".env"]
@@ -47,7 +53,7 @@ fn validate_archive(path: &Path, prefix: &str) -> Result<()> {
         io::copy(&mut file, &mut io::sink())?;
         files.insert(name);
     }
-    for file in ["Cargo.toml", "Cargo.lock"] {
+    for file in ["Cargo.toml", "Cargo.lock", "src/main.rs", "web/painel.rs"] {
         ensure!(
             files.contains(&format!("{prefix}src/rust/{file}")),
             "Falta o código Rust no ZIP."
@@ -84,13 +90,20 @@ fn validate_demo(document: &str) -> Result<()> {
 fn sha256_line(path: &Path) -> Result<String> {
     let mut file = File::open(path)?;
     let mut digest = Sha256::new();
-    io::copy(&mut file, &mut digest)?;
-    let hash = digest.finalize();
+    let mut buffer = [0; 32 * 1024];
+    loop {
+        let n = file.read(&mut buffer)?;
+        if n == 0 {
+            break;
+        }
+        digest.update(&buffer[..n]);
+    }
+    let hash = ia_leiloes::hexadecimal(&digest.finalize());
     let name = path
         .file_name()
         .context("Nome de ficheiro inválido")?
         .to_string_lossy();
-    Ok(format!("{hash:x}  {name}\n"))
+    Ok(format!("{hash}  {name}\n"))
 }
 
 fn execute(command: &mut Command) -> Result<()> {
@@ -168,7 +181,7 @@ pub(super) fn pack(
         Explore imóveis por distrito e concelho, compare o valor por metro quadrado com a mediana do INE e consulte as condições de cada venda.\n\n\
         - **{name}.html** - demonstração autónoma com 36 anúncios fictícios. Abra o ficheiro no navegador.\n\
         - **{name}-windows-x64.exe** - executável autónomo para Windows x64. No PowerShell, execute `.\\{name}-windows-x64.exe recolher` e `.\\{name}-windows-x64.exe servir`.\n\
-        - **{name}.zip** - código-fonte Rust. Extraia o ZIP. Instale o Rust estável e o destino `wasm32-unknown-unknown` com `rustup target add wasm32-unknown-unknown`; compile com `cargo build --locked --release --manifest-path src/rust/Cargo.toml --bin ia-leiloes`.\n\
+        - **{name}.zip** - código-fonte da aplicação e das ferramentas em Rust. O ZIP inclui também a interface HTML, CSS e JavaScript. Extraia o ZIP. Instale o Rust estável e o destino `wasm32-unknown-unknown` com `rustup target add wasm32-unknown-unknown`; compile com `cargo build --locked --release --manifest-path src/rust/Cargo.toml --bin ia-leiloes`.\n\
         - **SHA256SUMS.txt** - somas de verificação dos três ficheiros.\n\n\
         [Demonstração no navegador](https://legendarylionman.github.io/ia-leiloes/) · [Histórico](https://github.com/LegendaryLionMan/ia-leiloes/blob/{tag}/CHANGELOG.md)\n"
     );
@@ -208,13 +221,32 @@ mod tests {
     }
 
     #[test]
+    fn checksum_preserves_the_sha256sum_format_across_read_boundaries() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("exemplo.zip");
+        fs::write(&file, vec![0u8; 65537]).unwrap();
+        assert_eq!(
+            sha256_line(&file).unwrap(),
+            "3266304f31be278d06c3bd3eb9aa3e00c59bedec0a890de466568b0b90b0e01f  exemplo.zip\n"
+        );
+    }
+
+    #[test]
     fn validates_source_archive_layout() {
         let temp = tempfile::NamedTempFile::new().unwrap();
-        for extra in ["project/README.md", "project/.tmp/private.db"] {
+        for extra in [
+            "project/README.md",
+            "project/.tmp/private.db",
+            "project/../outside",
+            "project/run.PY",
+            "project/tools/pyproject.toml",
+        ] {
             let mut writer = zip::ZipWriter::new(File::create(temp.path()).unwrap());
             for name in [
                 "project/src/rust/Cargo.toml",
                 "project/src/rust/Cargo.lock",
+                "project/src/rust/src/main.rs",
+                "project/src/rust/web/painel.rs",
                 extra,
             ] {
                 writer

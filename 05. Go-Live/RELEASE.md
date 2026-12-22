@@ -18,4 +18,4 @@ O fluxo [Publicar versão](../.github/workflows/release.yml) fixa a revisão da 
 
 ## Depois da publicação
 
-Confirme os SHA-256 do ZIP, HTML e EXE, a proveniência, o relatório de segurança e o inventário CycloneDX. Abra a demonstração pública e confira a versão e os exemplos. Atualize `main` por avanço rápido. Se um passo falhar, consulte os registos do fluxo antes de repetir a publicação. Preserve a etiqueta já distribuída.
+Confirme os SHA-256 do ZIP, HTML e EXE, a proveniência, o relatório de segurança e o inventário CycloneDX. Compare as versões dos componentes com `src/rust/Cargo.lock` e confira a presença de `src/main.rs` e `web/painel.rs` no pacote Rust. Abra a demonstração pública e confira a versão e os exemplos. Atualize `main` por avanço rápido. Se um passo falhar, consulte os registos do fluxo antes de repetir a publicação. Preserve a etiqueta já distribuída.

@@ -48,7 +48,7 @@ pub fn generate(root: &Path, tag: Option<&str>, commit: Option<&str>) -> Result<
     let uses =
         Regex::new(r"uses:\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?)@([^\s#]+)")?;
     if let Some(version) = leaflet_version(root)? {
-        let checksum = format!("{:x}", Sha256::digest(fs::read(root.join(LEAFLET))?));
+        let checksum = ia_leiloes::hexadecimal(&Sha256::digest(fs::read(root.join(LEAFLET))?));
         components.push(json!({"type":"library","name":"leaflet","version":version,"scope":"required",
             "purl":format!("pkg:npm/leaflet@{version}"),"hashes":[{"alg":"SHA-256","content":checksum}],
             "licenses":[{"license":{"id":"BSD-2-Clause"}}],
@@ -69,10 +69,7 @@ pub fn generate(root: &Path, tag: Option<&str>, commit: Option<&str>) -> Result<
     let mut bytes = Sha256::digest(format!("{name}:webapp:{version}:{commit}"));
     bytes[6] = 0x80 | (bytes[6] & 0x0f);
     bytes[8] = 0x80 | (bytes[8] & 0x3f);
-    let hex = bytes[..16]
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect::<String>();
+    let hex = ia_leiloes::hexadecimal(&bytes[..16]);
     let serial = format!(
         "urn:uuid:{}-{}-{}-{}-{}",
         &hex[..8],

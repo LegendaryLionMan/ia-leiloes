@@ -29,7 +29,7 @@ impl Recurso {
         Ok(Self {
             tipo,
             comprimido: gzip.finish()?.into(),
-            etiqueta: format!("W/\"{:x}\"", Sha256::digest(&dados)),
+            etiqueta: format!("W/\"{}\"", crate::hexadecimal(&Sha256::digest(&dados))),
             dados,
         })
     }

@@ -4,6 +4,8 @@ O [mapa de módulos](../02.%20Implementation/MODULES.md) identifica os component
 
 A aplicação local serve os ficheiros e as rotas `/api/catalogo` e `/api/zonas`. A primeira devolve a recolha mais recente, os detalhes disponíveis e os valores anteriores. A segunda fornece os nomes para filtrar sem carregar polígonos. Consulte a [implementação](../02.%20Implementation/README.md) para os critérios de atualização.
 
+O servidor calcula a etiqueta HTTP sobre os dados antes da compressão. Usa SHA-256 em hexadecimal minúsculo com dois caracteres por byte. O inventário de componentes e as somas dos anexos usam a mesma representação. A ferramenta de publicação lê os anexos em blocos de 32 KiB.
+
 ## Distribuição autónoma
 
 O gerador inclui os estilos, o JavaScript, Leaflet, limites administrativos e um bloco de dados JSON. Os carateres de abertura de etiquetas são escapados para impedir que texto de um anúncio feche o bloco. Em ficheiro local os filtros ficam no fragmento do endereço. Em HTTP usam os parâmetros de pesquisa. Imagens e ruas externas ficam desativadas no ficheiro autónomo.

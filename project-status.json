@@ -4,7 +4,7 @@
   "slug": "ia-leiloes",
   "kind": "project",
   "stage": "03",
-  "focus": "Validar a aplicação, as ferramentas Rust e o painel WebAssembly com catálogos existentes e sem Python.",
+  "focus": "Validar o executável Rust, o painel WebAssembly e a distribuição com as dependências atualizadas.",
   "boilerplate": [
     {
       "repo": "LegendaryLionMan/legendarylionman-webapp-boilerplate",
