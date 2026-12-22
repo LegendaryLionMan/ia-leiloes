@@ -63,3 +63,7 @@ Em PowerShell, na raiz, indique a mesma base em `IA_LEILOES_DB`, escolha cada ex
 ## Segurança dos fluxos
 
 Em 22 de dezembro de 2026, o zizmor 1.33.1 identificou 24 referências sem revisão fixa, três cópias de trabalho que guardavam credenciais e três referências relativas a fluxos locais. A repetição com `zizmor --offline .github/workflows` após as alterações devolveu zero ocorrências. Os testes Cargo verificam as revisões, a configuração de checkout e a distinção entre uma falha do analisador e um resultado sem ocorrências.
+
+## Compatibilidade das dependências
+
+O teste de revalidação compara a etiqueta HTTP do catálogo vazio com um valor de referência e confirma a resposta 304. O teste de publicação verifica o formato de `SHA256SUMS.txt` com um ficheiro de 65 537 bytes. A validação do ZIP exige a aplicação Rust, o módulo do painel, o manifesto e as versões fixadas. Recusa ficheiros Python e caminhos que saiam da pasta de distribuição.

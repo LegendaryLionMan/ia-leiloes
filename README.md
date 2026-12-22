@@ -11,7 +11,7 @@
 
 <p align="center"><a href="https://legendarylionman.github.io/ia-leiloes/"><b>Experimentar no navegador</b></a> · <a href="https://github.com/LegendaryLionMan/ia-leiloes/releases/latest"><b>Descarregar a aplicação</b></a> · <a href="https://github.com/LegendaryLionMan/ia-leiloes/discussions">Discussões</a> · <a href="https://github.com/LegendaryLionMan/ia-leiloes/issues/new/choose">Comunicar um problema</a></p>
 
-Painel em português europeu para descobrir imóveis em venda pública, comparar zonas e investigar o preço de cada anúncio. A tabela, o mapa e os indicadores respondem aos mesmos filtros. Cada ficha inclui a referência e a ligação ao anúncio oficial do e-Leilões.
+A aplicação e as ferramentas de manutenção são escritas em [Rust](src/rust/). O painel usa WebAssembly, JavaScript, HTML e CSS para explorar imóveis em venda pública e comparar preços. A tabela, o mapa e os indicadores respondem aos mesmos filtros. Cada ficha inclui a referência e a ligação ao anúncio oficial do e-Leilões.
 
 **Anúncios reais** — No Windows x64, use o executável descrito no arranque rápido. Consulte os ficheiros da [versão v0.1.7](https://github.com/LegendaryLionMan/ia-leiloes/releases/tag/v0.1.7) e siga o arranque rápido. A [demonstração](https://legendarylionman.github.io/ia-leiloes/) e o HTML disponível na mesma versão usam 36 anúncios fictícios para explorar a aplicação sem instalação.
 
@@ -29,7 +29,7 @@ Painel em português europeu para descobrir imóveis em venda pública, comparar
 
 ## 🚀 Arranque rápido
 
-### Windows x64 com Rust
+### Windows x64 com o executável autónomo
 
 Descarregue o ficheiro terminado em `-windows-x64.exe` na versão que o inclua e mude o nome para `ia-leiloes.exe`. Abra-o com um duplo clique. O primeiro arranque precisa de rede para criar o catálogo. Nos arranques seguintes pode consultar os dados guardados. Mantenha a janela aberta enquanto utiliza o painel.
 
@@ -141,7 +141,7 @@ This project is created from boilerplate `v1.0.1`.
 
 | Repository | What it is |
 | :--- | :--- |
-| [**WebApp Boilerplate**](https://github.com/LegendaryLionMan/legendarylionman-webapp-boilerplate) | Reusable GitHub template for zero-build, offline-capable web apps (Python tooling, plain HTML/CSS/JS). |
+| [**WebApp Boilerplate**](https://github.com/LegendaryLionMan/legendarylionman-webapp-boilerplate) | Original template for offline web apps. IA Leilões uses its own Rust tools. |
 | [Pocket Fables](https://github.com/LegendaryLionMan/pocket-fables) | Offline-capable multilingual children's storybook studio (PT-PT, EN, DE) with MiniMax illustrations, per-page narration, music and video, built into single-file HTML books. |
 | [Grundkenntnistest Zürich](https://github.com/LegendaryLionMan/grundkenntnistest-zurich) | Print-ready card game with all 350 questions of the Zurich naturalisation knowledge test, plus an installable offline quiz app (GitHub Pages and a single HTML file). |
 | [Sonic Sounds](https://github.com/LegendaryLionMan/sonic-sounds) | Local-first music-album design and production studio: 3-pane workspace, persistent cassette header player, 6 themes and a MiniMax mmx pipeline (Quart + SQLite + plain JS). |

@@ -172,6 +172,10 @@ fn revalidar_recursos_e_compressao() -> Result<()> {
         assert_eq!(r.headers()["vary"], "Accept-Encoding");
         if rota == "api/catalogo" {
             assert_eq!(r.headers()["cache-control"], "private, no-cache");
+            assert_eq!(
+                r.headers()["etag"],
+                r#"W/"79eedeff235be6cb450da4458dbe15516da0fffd875d7f49193c7d07770cc841""#
+            );
         }
         let etag = r.headers()["etag"].clone();
         let mut texto = String::new();
