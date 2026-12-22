@@ -3,7 +3,13 @@
 As secções de versão são escritas pelo fluxo *Release on merge* depois de cada integração; a descrição da alteração vai no pedido de integração.
 
 ## [Unreleased]
+
+## 0.1.6 · 22 de dezembro de 2026
+
 - Substituir o programa alternativo, os testes e as ferramentas Python por Rust. O painel inclui WebAssembly para filtrar os imóveis e calcular preços e indicadores mesmo sem rede.
+
+### Pedidos de integração
+- Experimentar uma distribuição sem Python com Rust e WebAssembly (#17)
 
 ## 0.1.5 · 22 de dezembro de 2026
 

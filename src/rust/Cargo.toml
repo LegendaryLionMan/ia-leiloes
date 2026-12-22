@@ -1,6 +1,6 @@
 [package]
 name = "ia-leiloes"
-version = "0.1.5"
+version = "0.1.6"
 default-run = "ia-leiloes"
 edition = "2024"
 publish = false
