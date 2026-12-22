@@ -4,9 +4,14 @@ As secções de versão são escritas pelo fluxo *Release on merge* depois de ca
 
 ## [Unreleased]
 
+## 0.1.7 · 22 de dezembro de 2026
+
 - Fixar as revisões das ações externas, limitar as credenciais ao envio e analisar Rust, JavaScript e GitHub Actions com CodeQL.
 - Bloquear a publicação se o zizmor falhar, indicar o ficheiro e a linha de cada ocorrência e atualizar o relatório de dependências.
 - Repetir pedidos ao INE em caso de falha transitória.
+
+### Pedidos de integração
+- Corrigir a verificação de segurança, a publicação e a consulta ao INE (#19)
 
 ## 0.1.6 · 22 de dezembro de 2026
 
