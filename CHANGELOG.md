@@ -4,8 +4,13 @@ As secções de versão são escritas pelo fluxo *Release on merge* depois de ca
 
 ## [Unreleased]
 
+## 0.1.9 · 23 de dezembro de 2026
+
 - Integrar o compilador WebAssembly do WebApp Boilerplate 2 e manter os comandos e dados do IA Leilões.
 - Validar o isolamento do catálogo privado e publicar no Pages o HTML cuja soma é verificada na distribuição.
+
+### Pedidos de integração
+- Integrar o WebApp Boilerplate 2 e verificar o HTML da demonstração (#23)
 
 ## 0.1.8 · 22 de dezembro de 2026
 
