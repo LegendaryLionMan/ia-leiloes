@@ -8,9 +8,9 @@
   "boilerplate": [
     {
       "repo": "LegendaryLionMan/legendarylionman-webapp-boilerplate",
-      "version": "1.1.10",
-      "revision": "d8e022dd9ae253bbbd59a14320c334980aca343f",
-      "synced_at": "2026-12-17",
+      "version": "2.0.0",
+      "revision": "c8952012a6b888d02f28276f7af75995f1f89bc2",
+      "synced_at": "2026-12-23",
       "verified": true
     },
     {
@@ -45,5 +45,5 @@
       "cargo"
     ]
   },
-  "template_revision": "d8e022dd9ae253bbbd59a14320c334980aca343f"
+  "template_revision": "c8952012a6b888d02f28276f7af75995f1f89bc2"
 }
