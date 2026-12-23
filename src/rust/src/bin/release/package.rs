@@ -46,14 +46,33 @@ fn validate_archive(path: &Path, prefix: &str) -> Result<()> {
                 && !name.contains("/target/")
                 && ![".db", ".db-shm", ".db-wal", ".sqlite", ".sqlite3", ".env"]
                     .iter()
-                    .any(|suffix| name.ends_with(suffix)),
+                    .any(|suffix| lower.ends_with(suffix))
+                && !lower
+                    .split('/')
+                    .any(|p| p.starts_with(".env.") || p == "credentials.json")
+                && ![
+                    ".pem",
+                    ".key",
+                    ".sqlite-wal",
+                    ".sqlite3-wal",
+                    ".sqlite-shm",
+                    ".sqlite3-shm"
+                ]
+                .iter()
+                .any(|suffix| lower.ends_with(suffix)),
             "Conteúdo do ZIP inválido: {name}"
         );
         // Reading each entry through ZipArchive checks its CRC.
         io::copy(&mut file, &mut io::sink())?;
         files.insert(name);
     }
-    for file in ["Cargo.toml", "Cargo.lock", "src/main.rs", "web/painel.rs"] {
+    for file in [
+        "Cargo.toml",
+        "Cargo.lock",
+        "src/main.rs",
+        "web/painel.rs",
+        "web/wasm.rs",
+    ] {
         ensure!(
             files.contains(&format!("{prefix}src/rust/{file}")),
             "Falta o código Rust no ZIP."
@@ -63,6 +82,10 @@ fn validate_archive(path: &Path, prefix: &str) -> Result<()> {
 }
 
 fn validate_demo(document: &str) -> Result<()> {
+    ensure!(
+        !document.contains("LO000-PRIVADO"),
+        "Conteúdo de teste privado na demonstração"
+    );
     let package = document
         .split_once("id=\"pacote\">")
         .context("Falta o pacote da demonstração")?
@@ -240,6 +263,9 @@ mod tests {
             "project/../outside",
             "project/run.PY",
             "project/tools/pyproject.toml",
+            "project/catalogo.SQLITE3",
+            "project/.env.local",
+            "project/key.pem",
         ] {
             let mut writer = zip::ZipWriter::new(File::create(temp.path()).unwrap());
             for name in [
@@ -247,6 +273,7 @@ mod tests {
                 "project/src/rust/Cargo.lock",
                 "project/src/rust/src/main.rs",
                 "project/src/rust/web/painel.rs",
+                "project/src/rust/web/wasm.rs",
                 extra,
             ] {
                 writer

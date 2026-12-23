@@ -34,3 +34,7 @@ Ao atualizar dependências, confira as versões diretas com `cargo tree --locked
 ## Publicar
 
 Registe alterações em `[Unreleased]`. Aguarde `merge-ready` e integre por pedido de integração. O fluxo [Release on merge](.github/workflows/auto-release.yml) utiliza [release](src/rust/src/bin/release.rs) e [release.json](tools/release.json) para versionar o pacote Cargo e os recursos. Apenas o fluxo atualiza a versão, integra o pedido de publicação, cria a etiqueta e inicia a distribuição. Siga o [procedimento](05.%20Go-Live/RELEASE.md).
+
+## Módulo partilhado
+
+Antes de alterar a compilação, consulte a [competência de Rust e WebAssembly](.agents/skills/webapp-rust-wasm/SKILL.md). Preserve o contrato do painel e verifique a separação entre o catálogo privado e a demonstração com o mesmo conjunto de dados de ensaio.

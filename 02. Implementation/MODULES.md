@@ -10,7 +10,7 @@ Os caminhos seguintes partem de [src/rust](../src/rust/).
 | `src/analise.rs` | Sinais de risco, tipologias, área e comparação municipal |
 | `src/servidor.rs` | Serviço HTTP local, compressão, ETag e cache |
 | `src/exportar.rs` | Demonstração, inclusão dos recursos e exportação privada |
-| `web/painel.rs` e `build.rs` | Compilação para WebAssembly, seleção, preços, ordenação numérica e indicadores |
+| `web/painel.rs`, `web/wasm.rs` e `build.rs` | Compilação para WebAssembly, seleção, preços, ordenação numérica e indicadores |
 | `src/bin/dados.rs` | Conversão das medianas do INE e dos polígonos CAOP |
 | `src/bin/qa.rs` | Automatização do Chromium, galeria, cabeçalho e desempenho |
 | `src/bin/projeto.rs` | Reservas, diagnóstico, documentos, verificação e integração com GitHub |

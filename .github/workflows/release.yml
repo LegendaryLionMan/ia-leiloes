@@ -188,10 +188,8 @@ jobs:
           cp release-security/SECURITY-REPORT.md "dist/SECURITY-REPORT-$TAG.md"
           cp release-sbom/sbom.cdx.json "dist/sbom-$TAG.cdx.json"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" --clobber \
-              "dist/ia-leiloes-$TAG.zip" "dist/ia-leiloes-$TAG.html" \
-              "dist/ia-leiloes-$TAG-windows-x64.exe" \
-              dist/SHA256SUMS.txt "dist/SECURITY-REPORT-$TAG.md" "dist/sbom-$TAG.cdx.json"
+            echo "::error::Já existe uma publicação para $TAG. Verifique os anexos antes de retomar."
+            exit 1
           else
             gh release create "$TAG" --verify-tag --title "IA Leilões $TAG" \
               --notes-file dist/notas.md --generate-notes \
@@ -199,3 +197,17 @@ jobs:
               "dist/ia-leiloes-$TAG-windows-x64.exe" \
               dist/SHA256SUMS.txt "dist/SECURITY-REPORT-$TAG.md" "dist/sbom-$TAG.cdx.json"
           fi
+
+  demonstration:
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Publicar apenas o HTML validado
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: gh workflow run pages.yml --ref main -f tag="$TAG"

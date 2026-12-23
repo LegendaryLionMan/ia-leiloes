@@ -19,3 +19,7 @@ O desvio percentual usa a mediana das vendas em €/m² por município e grupo d
 ## Compatibilidade SQLite
 
 O programa usa um bloqueio de ficheiro durante a recolha. O programa nativo cria uma cópia SQLite com o sufixo `.antes-rust.db` antes de alterar uma base existente. O servidor em 127.0.0.1 aceita pedidos condicionais com ETag e comprime as respostas com gzip. A cache tem em conta o ficheiro WAL e as medianas.
+
+## Compilação partilhada
+
+O módulo [web/wasm.rs](../src/rust/web/wasm.rs) compila a lógica do painel para WebAssembly, valida o cabeçalho binário e exige um único ponto de inserção no JavaScript. O projeto conserva a sua representação de bytes. Assim, o executável e o HTML autónomo usam o mesmo painel sem depender de uma cópia local do boilerplate.

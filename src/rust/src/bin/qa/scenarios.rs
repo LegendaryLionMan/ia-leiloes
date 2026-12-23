@@ -272,12 +272,18 @@ pub fn test() -> Result<()> {
         explore(width).with_context(|| format!("Explorar {width} px"))?;
         println!("Explorar · {width} px · OK");
     }
-    let address = build(&base, &temp.path().join("painel.html"), false)?;
+    // O catálogo já contém o lote privado quando se gera o ficheiro público.
+    guardar(&base, &[private_lot()])?;
+    let public = temp.path().join("painel.html");
+    let address = build(&base, &public, false)?;
+    ensure!(
+        !std::fs::read_to_string(public)?.contains("LO000-PRIVADO"),
+        "A demonstração contém dados do catálogo privado"
+    );
     for width in WIDTHS {
         demo(width, &address).with_context(|| format!("HTML autónomo {width} px"))?;
         println!("HTML autónomo · {width} px · OK");
     }
-    guardar(&base, &[private_lot()])?;
     let address = build(&base, &temp.path().join("painel privado.html"), true)?;
     private(&address).context("HTML privado autónomo")?;
     println!("HTML privado autónomo · OK");

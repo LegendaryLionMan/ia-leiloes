@@ -46,10 +46,6 @@
     {
       "workflow": "release.yml",
       "ref": "tag"
-    },
-    {
-      "workflow": "pages.yml",
-      "ref": "branch"
     }
   ]
 }

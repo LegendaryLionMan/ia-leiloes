@@ -146,3 +146,7 @@ This project is created from boilerplate `v1.0.1`.
 | [Grundkenntnistest Zürich](https://github.com/LegendaryLionMan/grundkenntnistest-zurich) | Print-ready card game with all 350 questions of the Zurich naturalisation knowledge test, plus an installable offline quiz app (GitHub Pages and a single HTML file). |
 | [Sonic Sounds](https://github.com/LegendaryLionMan/sonic-sounds) | Local-first music-album design and production studio: 3-pane workspace, persistent cassette header player, 6 themes and a MiniMax mmx pipeline (Quart + SQLite + plain JS). |
 <!-- related-repos:end -->
+
+## Verificar a demonstração
+
+O [site público](https://legendarylionman.github.io/ia-leiloes/) utiliza o mesmo HTML de demonstração distribuído na publicação. O processo confirma a soma SHA-256 antes de disponibilizar o ficheiro. O catálogo pessoal fica no computador.
