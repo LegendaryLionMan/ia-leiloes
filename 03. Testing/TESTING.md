@@ -67,3 +67,7 @@ Em 22 de dezembro de 2026, o zizmor 1.33.1 identificou 24 referências sem revis
 ## Compatibilidade das dependências
 
 O teste de revalidação compara a etiqueta HTTP do catálogo vazio com um valor de referência e confirma a resposta 304. O teste de publicação verifica o formato de `SHA256SUMS.txt` com um ficheiro de 65 537 bytes. A validação do ZIP exige a aplicação Rust, o módulo do painel, o manifesto e as versões fixadas. Recusa ficheiros Python e caminhos que saiam da pasta de distribuição.
+
+## Compatibilidade do WebApp Boilerplate 2
+
+Antes e depois da integração, os 54 testes Rust e os sete cenários de navegador passaram em Windows. A demonstração é gerada com um lote fictício privado já presente na base de ensaio. A verificação confirma a ausência do identificador no HTML público e a sua presença no privado. A validação do ZIP rejeita também ficheiros de ambiente, chaves e bases de dados com extensões em maiúsculas.

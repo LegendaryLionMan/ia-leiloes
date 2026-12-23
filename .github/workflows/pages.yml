@@ -1,8 +1,12 @@
 name: Publicar demonstração
 on:
-  push:
-    branches: [main]
+  # A publicação da versão aciona a demonstração uma vez, após validar o pacote.
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Versão publicada da demonstração
+        type: string
+        required: true
 permissions:
   contents: read
 concurrency:
@@ -16,13 +20,18 @@ jobs:
       contents: read
       pages: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - run: rustup toolchain install stable --profile minimal
-      - run: rustup target add --toolchain stable wasm32-unknown-unknown
-      - run: cargo +stable build --manifest-path src/rust/Cargo.toml --release --locked --bin ia-leiloes
-      - run: src/rust/target/release/ia-leiloes build --out dist/pages/index.html
+      - name: Obter a demonstração com a soma de verificação publicada
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          file="ia-leiloes-$TAG.html"
+          gh release download "$TAG" -p "$file" -p SHA256SUMS.txt
+          awk -v file="$file" '$2 == file { print }' SHA256SUMS.txt | sha256sum --check --strict
+          mkdir -p dist/pages
+          cp "$file" dist/pages/index.html
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
